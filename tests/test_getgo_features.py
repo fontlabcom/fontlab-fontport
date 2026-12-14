@@ -23,7 +23,10 @@ def getgo_dir() -> Path | None:
     candidates.extend(
         parent / "fontlab-python-examples" / relative
         for parent in Path(__file__).resolve().parents
-        for relative in ("testdata/getgo", "lessons/src/fontlab_python_lessons/getgo/data")
+        for relative in (
+            "testdata/getgo",
+            "lessons/src/fontlab_python_lessons/getgo/data",
+        )
     )
     return next((path for path in candidates if path.is_dir()), None)
 
@@ -83,9 +86,13 @@ def test_getgo_when_all_vfjs_then_identical_writes_succeed_and_only_changes_chec
 @pytest.mark.parametrize(
     "layout", ["fontlab-fontport", ".worktrees/issue-105-fontport"]
 )
-@pytest.mark.parametrize("data_layout", [
-    "testdata/getgo", "lessons/src/fontlab_python_lessons/getgo/data",
-])
+@pytest.mark.parametrize(
+    "data_layout",
+    [
+        "testdata/getgo",
+        "lessons/src/fontlab_python_lessons/getgo/data",
+    ],
+)
 def test_getgo_dir_when_canonical_or_worktree_layout_then_finds_workspace_corpus(
     tmp_path, monkeypatch, layout, data_layout
 ):

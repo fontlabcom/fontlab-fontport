@@ -126,7 +126,9 @@ def test_driver_when_manifest_command_dry_run_then_glyport_source_resolves(
     )
     # The frozen manifest records the drivers' pre-issue-205 home.
     recorded = manifest["probe_command_from_workspace"]
-    command = shlex.split(recorded.replace("/native-drivers/", "/tests/native_drivers/"))
+    command = shlex.split(
+        recorded.replace("/native-drivers/", "/tests/native_drivers/")
+    )
     script_index = next(
         i for i, part in enumerate(command) if part.endswith("fontport_owned.py")
     )
@@ -153,7 +155,9 @@ def test_driver_when_manifest_command_dry_run_then_glyport_source_resolves(
     )
     assert receipt["sources"][0] == str(root / "src")
     assert receipt["glyport"] == receipt["origins"]["fontlab_glyport"]
-    assert receipt["glyport_required"] is False, "the frozen command does not pass --require-glyport"
+    assert receipt["glyport_required"] is False, (
+        "the frozen command does not pass --require-glyport"
+    )
     assert not (root / ".local/native-issue105/dry-run").exists()
 
 
@@ -641,18 +645,30 @@ def _fake_root(tmp_path, with_glyport):
     return root
 
 
-def test_arguments_when_glyport_absent_then_origins_cover_fontport_only(tmp_path, monkeypatch):
-    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "tests" / "native_drivers"))
+def test_arguments_when_glyport_absent_then_origins_cover_fontport_only(
+    tmp_path, monkeypatch
+):
+    monkeypatch.syspath_prepend(
+        str(Path(__file__).resolve().parents[1] / "tests" / "native_drivers")
+    )
     from driver_args import arguments
 
     root = _fake_root(tmp_path, with_glyport=False)
     args = arguments(root, ["--dry-run"])
-    assert list(args.origins) == ["fontlab_fontport"], "Glyport is optional unless asked for"
-    assert args.glyport is None and args.glyport_required is False, "a skipped check is recorded"
+    assert list(args.origins) == ["fontlab_fontport"], (
+        "Glyport is optional unless asked for"
+    )
+    assert args.glyport is None and args.glyport_required is False, (
+        "a skipped check is recorded"
+    )
 
 
-def test_arguments_when_glyport_required_and_absent_then_error(tmp_path, monkeypatch, capsys):
-    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "tests" / "native_drivers"))
+def test_arguments_when_glyport_required_and_absent_then_error(
+    tmp_path, monkeypatch, capsys
+):
+    monkeypatch.syspath_prepend(
+        str(Path(__file__).resolve().parents[1] / "tests" / "native_drivers")
+    )
     from driver_args import arguments
 
     root = _fake_root(tmp_path, with_glyport=False)
@@ -661,17 +677,26 @@ def test_arguments_when_glyport_required_and_absent_then_error(tmp_path, monkeyp
     assert "fontlab_glyport" in capsys.readouterr().err
 
 
-def test_arguments_when_glyport_present_then_its_origin_is_recorded(tmp_path, monkeypatch):
-    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "tests" / "native_drivers"))
+def test_arguments_when_glyport_present_then_its_origin_is_recorded(
+    tmp_path, monkeypatch
+):
+    monkeypatch.syspath_prepend(
+        str(Path(__file__).resolve().parents[1] / "tests" / "native_drivers")
+    )
     from driver_args import arguments
 
     root = _fake_root(tmp_path, with_glyport=True)
     args = arguments(root, ["--extra-source", str(root / "gp"), "--require-glyport"])
     assert set(args.origins) == {"fontlab_fontport", "fontlab_glyport"}
-    assert args.glyport == args.origins["fontlab_glyport"] and args.glyport_required is True
+    assert (
+        args.glyport == args.origins["fontlab_glyport"]
+        and args.glyport_required is True
+    )
 
 
-def test_driver_when_glyport_skipped_then_dry_run_and_result_json_record_it(driver, tmp_path, monkeypatch, capsys):
+def test_driver_when_glyport_skipped_then_dry_run_and_result_json_record_it(
+    driver, tmp_path, monkeypatch, capsys
+):
     """Both receipts carry glyport=None and glyport_required, never a silently missing key."""
     root = _fake_root(tmp_path, with_glyport=False)
     main = driver["main"]
@@ -686,7 +711,9 @@ def test_driver_when_glyport_skipped_then_dry_run_and_result_json_record_it(driv
     monkeypatch.setitem(glob, "arguments", lambda _root: args)
     monkeypatch.setitem(glob, "prepare", lambda *_: (tmp_path, [], {}))
     monkeypatch.setitem(glob, "run_suite", lambda *_a, **_k: {"ok": True})
-    monkeypatch.setitem(sys.modules, "fontlab_remopy", SimpleNamespace(FontLab=_NullClient))
+    monkeypatch.setitem(
+        sys.modules, "fontlab_remopy", SimpleNamespace(FontLab=_NullClient)
+    )
     assert main() == 0
     result = json.loads((tmp_path / "result.json").read_text())
     assert result["glyport"] is None and result["glyport_required"] is False

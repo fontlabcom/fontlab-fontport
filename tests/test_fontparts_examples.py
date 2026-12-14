@@ -72,14 +72,20 @@ def test_live_example_when_called_then_preserves_requested_edit_and_save(monkeyp
             calls.append(("close",))
 
     font = Font(A=glyph)
-    monkeypatch.setattr(host, "NativeFontBackend", lambda *a, **kw: calls.append((a, kw)))
+    monkeypatch.setattr(
+        host, "NativeFontBackend", lambda *a, **kw: calls.append((a, kw))
+    )
     monkeypatch.setattr(live, "RFont", lambda backend: font)
     root = Path(__file__).resolve().parents[1]
     namespace = runpy.run_path(str(root / "examples/live_font.py"))
     namespace["edit_owned_fixture"](42, "/owned/result.vfj")
     assert glyph.width == 650 and glyph.note == "Edited through FontParts"
     assert glyph.lib == {"example": {"text": "owned fixture"}}
-    assert calls == [((42,), {"owns_document": True}), ("save", "/owned/result.vfj"), ("close",)]
+    assert calls == [
+        ((42,), {"owns_document": True}),
+        ("save", "/owned/result.vfj"),
+        ("close",),
+    ]
 
 
 @pytest.mark.parametrize(

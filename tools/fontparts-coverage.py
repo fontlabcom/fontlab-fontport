@@ -130,7 +130,8 @@ def main():
     preamble = (
         (ROOT / "src_docs/md/guides/FONTPARTS-COVERAGE.md")
         .read_text()
-        .split("\n## Per-test ledger", 1)[0].rstrip()
+        .split("\n## Per-test ledger", 1)[0]
+        .rstrip()
     )
     lines = [
         preamble,
@@ -169,7 +170,9 @@ def main():
         lines.append(
             f"| `{row['id']}` | {parity['status']} | {status.replace('|', ' / ')} | {routes} | {native['orphan'][row['id']]} | {native['attached'][row['id']]} |"
         )
-    (ROOT / "src_docs/md/guides/FONTPARTS-COVERAGE.md").write_text("\n".join(lines) + "\n")
+    (ROOT / "src_docs/md/guides/FONTPARTS-COVERAGE.md").write_text(
+        "\n".join(lines) + "\n"
+    )
 
 
 if __name__ == "__main__":

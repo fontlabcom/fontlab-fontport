@@ -270,7 +270,9 @@ def test_info_when_vertical_metric_or_unknown_field_then_write_and_read_refused(
     assert not hasattr(package.info, "openTypeHheaAscender")
 
 
-def test_get_info_when_field_outside_vertical_metrics_is_integral_float_then_stays_float(native):
+def test_get_info_when_field_outside_vertical_metrics_is_integral_float_then_stays_float(
+    native,
+):
     backend, package, _ = native
     package.info.italicAngle = 0.0
     value = backend.get_info("italicAngle")
@@ -282,7 +284,9 @@ def test_get_info_when_integer_fields_are_integral_floats_then_ints(native):
     package.info.unitsPerEm = 1000.0
     package.info.versionMajor = 2.0
     package.info.versionMinor = 5.0
-    values = {n: backend.get_info(n) for n in ("unitsPerEm", "versionMajor", "versionMinor")}
+    values = {
+        n: backend.get_info(n) for n in ("unitsPerEm", "versionMajor", "versionMinor")
+    }
     assert values == {"unitsPerEm": 1000, "versionMajor": 2, "versionMinor": 5}
     assert all(type(v) is int for v in values.values()), "UFO 3 integer fields"
 

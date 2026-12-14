@@ -75,7 +75,6 @@ provider, readiness harness, test, package build or native operation ran.
 Consumer execution, owner recovery and delivery remain held. Required broad
 cohort/suite, release, installed and Windows/native gates remain open.
 
-
 ## 1.2.12 (2026-11-16)
 
 - `install.vfpy` is now the short fontlab-instamix stub. It installs
@@ -83,6 +82,7 @@ cohort/suite, release, installed and Windows/native gates remain open.
   its `[tool.fontlab-install]` table. The large legacy installer is gone.
 - `tests/test_package_boundaries.py`: the sdist test checks the stub instead of the legacy installer's version handling.
 - README describes the stub install.
+
 ## 2026-11-14 — Functional work order documented
 
 - Added the owner's functional-progress-first guidance and repository-specific priorities, including cross-package compatibility and a later detailed testing pass. Existing mandatory hooks, holds and unfinished work remain in force.
@@ -98,8 +98,6 @@ cohort/suite, release, installed and Windows/native gates remain open.
 Copied the reviewed shared installer exactly: dependency constraints and managed origins remain protected; inactive conditional dependencies are filtered before sibling execution in the resolver target Python. FontLab imports remain standard-library-only. Package identity, runtime APIs, dependency declarations, scripts, bundles and legal files are unchanged. Existing source-archive installer selection is retained.
 
 Focused checks: 10 passed in 0.61s. This qualifies the local source candidate only. Independent review, combined-main/full delivery gates, genuine release/downloads, installed provider closure and admitted FontLab/native workflows remain separate. No owner-folder installation or native operation ran.
-
-
 
 ## 2026-11-15 — Source archive includes the installer
 
@@ -144,7 +142,6 @@ Graph UNKNOWN impact and omitted flows, historical preservation failures and
 untraced writers remain unresolved. These source/main/CI results establish no
 new release, artifact, installation, native or default-resolution acceptance.
 Existing native, private Pages and Issue 123 holds remain unchanged.
-
 
 ## 2026-11-13 — Documentation content oracle
 
@@ -398,7 +395,6 @@ remain unchanged; ordinary artifacts/two prefixes/archives and native history,
 Undo/Redo/reopen, literal U+2029, canonical adoption and private Pages holds remain
 separate. Earlier history and its Scriptmix intermediate-file correction stand.
 
-
 ## 2026-11-10 — P1 containment round delivered; P2 remains next
 
 The reviewed [P1 round commit](https://github.com/fontlabcom/fontlab-fontport/commit/0fe7712630487ddea8836cc0443b29983e9103d0)
@@ -436,7 +432,6 @@ all 8,723 obligations and the minimum eighteen workflows remain unchanged.
 Ordinary artifacts/two-prefix installation, native/history/reopen, U+2029,
 archives, canonical adoption and other publication gates remain open.
 
-
 ## 2026-11-10 — filesystem-alias containment correction (Refs #8624)
 
 Independent review found that the earlier source-tested containment candidate was not qualified: case and Unicode spelling aliases on the actual filesystem bypassed its lexical path comparison. Four real runner cases and four actual App boundary cases reproduced this defect in later-input and reversed order without writing inside the inputs. Those failures and the earlier timing failures remain evidence; the previous source-check entry is historical, not acceptance of the defective candidate.
@@ -446,7 +441,6 @@ The shared preflight retains its lexical fast path and also compares existing an
 Current source checks pass: 5,076 Fontport tests with one existing corpus skip, 271 actual App boundary/shared-worker/deferred/lifecycle cases, unchanged covered 0.5-second startup oracle and both real nonblocking endpoint controls. All 24 original containment/control cases remain, with four filesystem-alias cases and one non-directory regression added; the App tests preserve the original three cases and add four aliases. Complete batch.py coverage is 96.9231% combined with zero excluded lines; pinned Ruff passes all three changed Python files. A fresh owned isolated child resolves the corrected source copy; older recorded source origins are preserved. Distinct-name branches exist for filesystems that distinguish these spellings, but this APFS execution does not establish cross-filesystem acceptance.
 
 This is source/standalone Qt evidence for [Refs #8624](https://github.com/Fontlab/fl/issues/8624), not issue closure or native/ordinary-product acceptance. Independent scoped review/current graph and genuine commit-bound docs, fresh-main reconciliation, normal hooked delivery and exact-commit CI remain pending. P2, workflow17 qualification, artifact/two-prefix/history/reopen/canonical gates and source floor eight/full parity zero remain unchanged.
-
 
 ## 2026-11-10 — batch input containment source checks pass (Refs #8624)
 
@@ -512,7 +506,6 @@ matching ordinary artifacts, native/history/reopen and publication gates remain
 open. Full literal-U+2029 editing remains pending; safe refusal is not successful
 editing. Existing history below is preserved.
 
-
 ## 2026-11-09 — Exact feature source integration candidate
 
 Preserve exact UFO feature source with a shared boundary scanner and checked structured staging; unchanged requests make no raw write. Keep ordered duplicate rows and leave native history parsing unchanged. Source qualification remains subject to independent review and complete controlled suites; ordinary and native acceptance are separate.
@@ -554,7 +547,7 @@ Reuse upstream Image objects and retain existing image payloads and native refus
   folder; the link target is never written. A directory where a script file
   belongs is still refused.
 - Required packages are installed on every run. Packages that no package
-  index carries (the fontlab-* packages, pythonqtside) are installed from
+  index carries (the fontlab-\* packages, pythonqtside) are installed from
   checkouts beside this one through their own `install.vfpy`, once per run
   and safe against cycles. uv receives every other requirement, so version
   ranges, markers and extras are enforced. Without uv, sibling checkouts are
@@ -638,9 +631,9 @@ These are dated results at the stated source/version and acceptance surface. The
 
 Issue205 ownership/source and earlier provider-import history moved to recorded results; native UI/writer/history/UFO qualification stays open. Current99VFJ corpus paths and all1797upstream classification requirements remain live. Historical passing results retain their dated source and acceptance scope in the entries above and original history below. This documentation change creates no new runtime acceptance.
 
----
-this_file: CHANGELOG.md
----
+______________________________________________________________________
+
+## this_file: CHANGELOG.md
 
 ## 1.2.12 (2026-11-16)
 
@@ -707,6 +700,7 @@ this_file: CHANGELOG.md
 ## 2026-11-03 — install.vfpy fixes from runs inside FontLab 9
 
 Verified by installing all nine packages inside FontLab 9 (Python 3.11.6, arm64).
+
 - Dependencies with console scripts (glyphsLib, fontTools) failed: uv writes them to
   `site-packages/../../../bin`, which resolves through the venv link to the FontLab
   folder. `bin`, `share` and `include` there now link back into `.venv`.
@@ -750,6 +744,7 @@ tree or an untagged HEAD) and `install.vfpy` (editable install into FontLab's ve
 from inside FontLab). Version stays hatch-vcs from `vX.Y.Z` tags.
 
 <!-- workspace-handoff:2026-11-03 -->
+
 ## 2026-11-03 — documentation handoff for November 2–3
 
 Used as a provider in the recorded ordinary consumer cohorts; no new November 2–3 source delivery is attributed to this canonical checkout.
@@ -764,6 +759,7 @@ no runtime source, installation, native session, branch/ref, release or site was
 changed by this documentation maintenance. Source/archive/ordinary/native and
 promotion acceptance remain separate claims. Detailed workspace evidence is
 recorded in the root CHANGELOG and retained verification reports.
+
 <!-- /workspace-handoff -->
 
 ## Fontport full offline suite passes without skips — 2026-11-01
@@ -839,7 +835,6 @@ current corpus revision. D29/D30 and whole-font native acceptance remain open.
   clear version-fabrication variables. Native, cohort, release and lock refresh
   acceptance remain open; runtime and tracked lock bytes are unchanged.
 
-
 ## 2026-10-22 — Native glyph history scope
 
 - Use App's shared canvas-history preflight before glyph history enrollment,
@@ -860,23 +855,30 @@ current corpus revision. D29/D30 and whole-font native acceptance remain open.
 - Keep the relocated App UI/feature helper provenance in NOTICE and both distribution formats; remove source process labels.
 
 - `cdc7397`: recorded the offline test baseline.
+
 - `3ec6e3f` and `2a73ebf`: moved the six FontParts-bound editors and their tests
   from App to Fontport. Generic lifetime, model and canvas helpers remain in App.
   The facade loads neither PythonQt nor editor modules until a factory is called.
+
 - `57f00b1`: moved feature-block I/O from App, retaining active-font,
   source-snapshot and glyph-reference checks and master restoration.
+
 - `35a08ba`: removed Vanilla implementation and tests from Fontport. The
   import-free migration error names `fontlab_glyport.ui.session`.
   Fontport has no runtime Glyport dependency; native driver source discovery
   still checks for Glyport sources.
+
 - `c2e1d59`: changed the kerning view to use Fontport's sequence factory.
+
 - `b085cf7`: made all six factory exports explicit, added attribute annotations
   and private helper docstrings, aligned the App dependency floor, and added
   five documentation/surface checks. Moved kerning tests use strict zips.
+
 - Updated the module map, install ownership, licence, native limits and open
   acceptance work. Test setup now selects arm64 Python 3.11 and requires a
   fresh external cache to avoid stale App build versions. The project lock
   still lacks App and is not the canonical test environment.
+
 - Earlier offline documentation/import checks passed in Python 3.11 x86_64:
   29 tests, exit 0; source/test lint also exited 0. These were offline checks,
   not arm64 host or native editor acceptance.
@@ -908,25 +910,31 @@ v1.0.0 editing contract kept by default, strict refusals opt-in (D18).
 
 - Round 14: protect geometry Undo snapshots with copy-on-write working shapes;
   expose the measured extra no-op checkpoint as glyph.exactSingleUndo.
+
 - Native receipts independently freeze/check MCP contour and component records,
   fail no-op geometry probes, and exercise both Undo/Redo rows separately.
+
 - Name native multi-membership refusals, isolate the both-sided fixture, and
   expose key-master scope for Panose/weight/width/stem-snap capability routes.
 
 - Round 13: mark cleared outlines/component transforms for native Undo; always
   close glyph mutation notifications in finally; probe glyph history containers.
+
 - Compare empty shapes and layer UI selection semantically, round FlattenPen
   samples to integers, accept exported OS/2 numeric subclasses, name fractional
   UPM refusals and transfer large native replies in checked 8 KiB chunks.
+
 - Refuse invalidation with provisional contours; warn on close before discarding
   them. Document key-master-only Panose/weight/width writes and C4 re-runs.
 
 - Round 12: C4 ticket regressions for named dangling/unset/identifier/component
   refusals, integral-float UPM imports, QVariant lib arrays/reserved host keys,
   empty attached contour fixtures and provisional point-level editing.
+
 - Route OS/2 Panose/weight/width through persisted master properties; refuse
   nonpersistent name-record changes before writes/history. Glyph edits now use
   pre/post notifications with one layer+glyph list, pending native re-verification.
+
 - Separate reviewed attached-parent harness exclusions; repair hinted-name
   discovery, compare ControlBoundsPen to native boxes, activate/pass the owned
   fixture to examples, and fail unexpected example refusals.
@@ -936,26 +944,29 @@ v1.0.0 editing contract kept by default, strict refusals opt-in (D18).
   Native client wrapper uses checkout dependencies and ancestor workspace lookup;
   attached upstream mode, cached test map, bounded liveness checks, save/reopen
   sequencing, exact refusal/history receipts, and 19 owned examples.
+
 - Breaking-if-enabled (D18): strict history/persistence refusals are opt-in.
   Default info edits and saves retain v1.0.0 behavior, including the native
   extra no-op info Undo row; untouched foreign baseline data does not block save.
 
-
 - Round 10: real 1,797-ID FontParts yardstick and raw per-test receipts, with
   separate fontshell parity/live-font fixture routes and reviewed exclusions;
   owned native fixture and phased native controller; RoboFab checklist mapping.
+
 - Persistent world register/unregister and caller-path launcher; 16 original
   owned-font examples; staged glyph pen edits and actual fontPens/Tools recipes.
+
 - Incremental whole-UFO export/import staging, strict native preflight, field
   loss inventory and native per-glyph/VFJ receipts. Native multilayer import,
   guideline/image writes and other unsupported fields remain explicit refusals.
+
 - Named StaleObjectError guards cached public glyph/child/font-data handles,
   external closure detection, safe world invalidation and failed-owner cleanup.
+
 - Refuse new Unicode native glyph names before mutation; expose native event,
   precision/history/group-persistence capabilities and actual structured info
   setter routes. Unsafe native writes refuse before history. Extra info history and existing
   legacy-group save restrictions are opt-in under D18, not host-defect fixes.
-
 
 ## v1.0.0 (2026-10-16)
 
@@ -994,6 +1005,7 @@ simulation of FontLab's splitter, GetGo-tested (99 fonts). Issues 105, 108.
 - Round-4 feature audit (its no-route conclusion is refuted/superseded above): expose precise UnsupportedCapability with
   checked API metadata; record unbound whole-text routines and lossy fragment
   limits. Add native API inventory/refusal and gated B08 Undo/persistence phases.
+
 - Retain windows whose base constructor created a widget before raising; make
   post-VFJ foreign-lib differences non-aborting acceptance receipts. Document
   session-scoped ownership and the decision not to depend on typerig-lib.
@@ -1004,6 +1016,7 @@ simulation of FontLab's splitter, GetGo-tested (99 fonts). Issues 105, 108.
   without aborting later phases; use in-host batch steps/native polls and normal
   event-loop deletion. Cleanup explicitly discards owned font edits and retains
   failed widget teardown state until the required test-host restart.
+
 - Round-2 review: pin project Ruff rules and tested FontParts range; preserve
   foreign native lib entries and CR/CRLF with changed-value-only validation;
   use package/master history checkpoints; enforce absolute paths and eager
@@ -1019,6 +1032,7 @@ simulation of FontLab's splitter, GetGo-tested (99 fonts). Issues 105, 108.
   staging, native JSON-compatible packageLib routing, structured B05 fields,
   affine UFO recipes/transforms, designspace source/instance snapshots and
   bounded per-item batch execution. Native boundaries remain explicit.
+
 - Add real saved/reopened UFO geometry, plist and feature-text tests; record
   upstream UFOReader CRLF normalization. Native whole-feature storage remains
   unavailable. Add owned GetGo native probe and complete Fontport manifest.
@@ -1057,19 +1071,25 @@ simulation of FontLab's splitter, GetGo-tested (99 fonts). Issues 105, 108.
 
 - Add real FontParts font/layer/info objects with defcon glyph change forwarding,
   explicit refresh, stale-handle refusal and rollback on rejected writes.
+
 - Expose native default-layer glyph order and declare the directly used defcon
   dependency. The bounded registered-document backend and complete environment
   acceptance are tracked separately from detached interchange.
 
 - Begin issue 105 with real upstream dependencies and lazy native imports.
+
 - Add point-pen interoperability preserving curve degree, point names and
   smooth flags; validate contour input before native creation.
+
 - Cover open/closed and implied quadratic contours, empty contours and
   fontPens segment output. Native fixture verifies a FontGate point roundtrip.
+
 - Read every selected-layer shape with its transform and invert the working
   shape transform for incoming glyph coordinates.
+
 - Convert native glyphs to detached upstream FontParts/ufoLib2 objects and
   stage explicit glyph writes, retaining target names and other layers.
+
 - Preserve nested plist metadata, binary data and XML text through the native
   typed string map, bypassing three legacy binding defects demonstrated by
   native fixtures. Keep the native reserved note field explicit.
@@ -1080,13 +1100,14 @@ The live FontParts backend and UI integrations remain in development.
 
 - Add actual BaseKerning mapping, complete validated batches and upstream
   fontTools effective fallback. Preserve explicit zero versus absence.
+
 - Add key-master native typed-name routing; retain zero pairs across every
   glyph/group form, first Undo/Redo, native effective cache and VFJ reopening.
+
 - Refuse native fractional history and values outside signed32-bit range before
   mutation; the host's Redo rounds fractions. Installed artifact/UI gates remain.
 
 - Issue120 candidate: App owns generic VanillaSession lifetime; Fontport keeps an identical-class compatibility import. Existing optional Glyport factories and cleanup behavior are preserved. Native/release acceptance remains pending.
-
 
 ## 2026-11-01 — Restore coordinate assertion under current pytest
 
@@ -1111,7 +1132,6 @@ No native FontLab operation was run.
 
 Added five core website pages and all eleven maintained source guides, preserving the complete 1,797-row FontParts ledger and native provenance. Updated only active documentation-path consumers and packaging selection; the migration tool follows authored Markdown while leaving generated output alone. Added ordinary fixture/error/CLI coverage and a separate hash-locked every-main source/output build workflow. Runtime package bodies, dependencies and native acceptance are unchanged; private Pages operations remain held.
 
-
 ## 2026-11-07 — Exact frontend notices and English search assets
 
 Added exact upstream frontend notices and source-map provenance for the existing MaterialX 10.1.8 payload. Explicit English configuration and a small build hook reject language, corpus, reference, asset-set or hash drift before omitting the 35 unused language helpers. All nine retained core assets, original product legal files, guides, catalogue rows, media, runtime and dependency/build locks are preserved.
@@ -1120,7 +1140,6 @@ The strict site build and all 35 documentation tests pass. The complete new hook
 
 Private Pages configuration, grants, requests and publication remain owner-held; this source follow-up adds none.
 No product release or installation is claimed. Prior ordinary artifacts remain bound to their recorded revisions; a later Git revision changes genuine hatch-vcs metadata. Full current source archives include these documentation additions; no unchanged-sdist or whole-wheel identity is asserted. Native acceptance and owner installation remain separate.
-
 
 ## 2026-11-07 — installed icon path-tuple inventory refinement
 

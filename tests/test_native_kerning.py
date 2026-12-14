@@ -131,7 +131,9 @@ def test_native_fractional_refusal_names_the_pair_and_value(native):
     with pytest.raises(NotImplementedError) as caught:
         write_kerning(p, {("A", "V"): -12}, "would round history")
     text = str(caught.value)
-    assert "public.kern1.Left public.kern2.Right = -81.5 is not a whole number" in text, text
+    assert (
+        "public.kern1.Left public.kern2.Right = -81.5 is not a whole number" in text
+    ), text
     assert "no changes applied" in text, text
     assert not kern.writes and not events
 
@@ -202,7 +204,9 @@ def masters(native):
 def test_native_write_when_current_master_is_not_default_then_targets_default(masters):
     p, per, calls, _ = masters
     key = next(iter(per["Light"].pairs))
-    write_kerning(p, {("public.kern1.Left", "public.kern2.Right"): -90}, "default master")
+    write_kerning(
+        p, {("public.kern1.Left", "public.kern2.Right"): -90}, "default master"
+    )
     assert per["Light"].pairs[key] == -90, "default master written"
     assert per["Bold"].pairs[key] == -82, "current master untouched"
     assert not per["Bold"].writes, "current master never written"
@@ -216,14 +220,19 @@ def test_native_read_when_current_master_is_not_default_then_reads_default(maste
     assert set(read_kerning(p, target_master(p)).values()) == {5}
 
 
-def test_native_fraction_on_non_target_master_when_writing_then_refused_naming_it(masters):
+def test_native_fraction_on_non_target_master_when_writing_then_refused_naming_it(
+    masters,
+):
     p, per, _, events = masters
     key = next(iter(per["Bold"].pairs))
     per["Bold"].pairs[key] = -56.5
     with pytest.raises(NotImplementedError) as caught:
         write_kerning(p, {("A", "V"): -12}, "other master fraction")
     text = str(caught.value)
-    assert "Kerning on Bold: public.kern1.Left public.kern2.Right = -56.5 is not a whole number" in text, text
+    assert (
+        "Kerning on Bold: public.kern1.Left public.kern2.Right = -56.5 is not a whole number"
+        in text
+    ), text
     assert not per["Light"].writes and not per["Bold"].writes and not events
 
 
@@ -236,7 +245,9 @@ def test_native_nonfinite_on_other_master_when_writing_then_refused_naming_it(ma
     assert not per["Light"].writes and not events
 
 
-def test_native_unchanged_staged_when_other_master_fractional_then_still_refused(masters):
+def test_native_unchanged_staged_when_other_master_fractional_then_still_refused(
+    masters,
+):
     p, per, _, _ = masters
     key = next(iter(per["Bold"].pairs))
     per["Bold"].pairs[key] = 0.5

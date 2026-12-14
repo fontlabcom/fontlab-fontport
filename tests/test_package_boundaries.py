@@ -67,13 +67,22 @@ def app_imports(source):
 @pytest.mark.parametrize(
     "source,expected",
     [
-        ("import fontlabapp.core.edit_guards", [("fontlabapp.core.edit_guards", False)]),
-        ("def f():\n    from fontlabapp.core import scripting", [("fontlabapp.core", True)]),
+        (
+            "import fontlabapp.core.edit_guards",
+            [("fontlabapp.core.edit_guards", False)],
+        ),
+        (
+            "def f():\n    from fontlabapp.core import scripting",
+            [("fontlabapp.core", True)],
+        ),
         (
             "def f():\n    import_module('fontlabapp.fontui.feature_blocks')",
             [("fontlabapp.fontui.feature_blocks", True)],
         ),
-        ("__import__('fontlabapp.core.scripting')", [("fontlabapp.core.scripting", False)]),
+        (
+            "__import__('fontlabapp.core.scripting')",
+            [("fontlabapp.core.scripting", False)],
+        ),
         ("'import fontlabapp'", []),
         ("from . import host", []),
     ],
@@ -103,9 +112,7 @@ def test_source_when_parsed_then_only_optional_lazy_app_imports_exist():
 
 def test_pyproject_when_read_then_app_is_only_the_fontlab_extra():
     project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
-    assert project["optional-dependencies"]["fontlab"] == [
-        "fontlab-fontlabapp>=1.2.0"
-    ]
+    assert project["optional-dependencies"]["fontlab"] == ["fontlab-fontlabapp>=1.2.0"]
     requirements = list(project["dependencies"])
     for name, extra in project["optional-dependencies"].items():
         if name != "fontlab":
@@ -132,7 +139,10 @@ def test_sdist_when_built_then_installer_is_the_instamix_stub(tmp_path):
     output = tmp_path / "dist"
     subprocess.run(
         ["uv", "build", "--sdist", "--out-dir", str(output), str(ROOT)],
-        check=True, capture_output=True, text=True, timeout=120,
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=120,
     )
     archives = list(output.glob("*.tar.gz"))
     assert len(archives) == 1
@@ -147,10 +157,14 @@ def test_sdist_when_built_then_installer_is_the_instamix_stub(tmp_path):
     assert installer == (ROOT / "install.vfpy").read_text(encoding="utf-8")
     assert installer.startswith("#FLM: Install into FontLab with fontlab-instamix\n")
     assert hashlib.sha256(installer.encode("utf-8")).hexdigest() == STUB_SHA256
-    assert "bootstrap.install_project(__file__)" in installer, "stub must hand off to instamix"
+    assert "bootstrap.install_project(__file__)" in installer, (
+        "stub must hand off to instamix"
+    )
     canonical = canonical_stub()
     if canonical is not None:
-        assert installer.encode("utf-8") == canonical, "install.vfpy must match instamix's canonical stub"
+        assert installer.encode("utf-8") == canonical, (
+            "install.vfpy must match instamix's canonical stub"
+        )
     metadata = BytesParser().parsebytes((project / "PKG-INFO").read_bytes())
     config = tomllib.loads((project / "pyproject.toml").read_text(encoding="utf-8"))
     assert metadata["Name"] == config["project"]["name"]

@@ -39,7 +39,9 @@ def _edit_guards() -> Any:
     try:
         import fontlabapp.core.edit_guards as guards
     except ModuleNotFoundError as error:
-        if error.name != "fontlabapp" and not (error.name or "").startswith("fontlabapp."):
+        if error.name != "fontlabapp" and not (error.name or "").startswith(
+            "fontlabapp."
+        ):
             raise
         raise UnsupportedCapability(
             "native.write.guards",
@@ -227,7 +229,9 @@ class NativeFontBackend:
     def glyph_names(self, layer: str) -> tuple[str, ...]:
         return tuple(native.name for native, _ in self._layer_rows(layer))
 
-    def glyph_summaries(self, layer: str) -> tuple[tuple[str, tuple[int, ...], float], ...]:
+    def glyph_summaries(
+        self, layer: str
+    ) -> tuple[tuple[str, tuple[int, ...], float], ...]:
         """``(name, unicodes, advance width)`` of every glyph on ``layer``, in one pass."""
         return tuple(
             (native.name, tuple(native.unicodes), target.advanceWidth)
@@ -549,6 +553,7 @@ class NativeFontBackend:
             if present is not None and not present.isNull:
                 raise ValueError(f"Glyph already exists: {name}")
             import fontlab
+
             edit_guards = _edit_guards()
 
             edit_guards.require_history_scope((existing,), native=fontlab)
@@ -556,6 +561,7 @@ class NativeFontBackend:
             fontlab.flItems.notifyChangesApplied("FontParts new layer", [existing])
             return
         import fontlab
+
         edit_guards = _edit_guards()
         import fontpr
 
@@ -622,6 +628,7 @@ class NativeFontBackend:
                 "Master glyph deletion is unsupported; no layers were deleted",
             )
         import fontlab
+
         edit_guards = _edit_guards()
 
         edit_guards.require_history_scope((glyph,), native=fontlab)

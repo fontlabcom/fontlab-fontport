@@ -1,7 +1,6 @@
 # this_file: tests/test_export.py
 """Real UFO/TTF artifacts, component closure and no-overwrite guarantees."""
 
-
 import pytest
 from fontTools.ttLib import TTFont
 from ufoLib2 import Font
@@ -36,9 +35,14 @@ class Backend:
 
 
 def export(backend, destination):
-    return export_ufo_subset(backend, ["Aacute"], destination,
-                             family_name="Owned Scripting Sample", license_text="CC0",
-                             source_url="https://code.fontlab.com/getgo-fonts/plum-var/")
+    return export_ufo_subset(
+        backend,
+        ["Aacute"],
+        destination,
+        family_name="Owned Scripting Sample",
+        license_text="CC0",
+        source_url="https://code.fontlab.com/getgo-fonts/plum-var/",
+    )
 
 
 def test_subset_reopens_with_components_metadata_and_unchanged_source(tmp_path):
@@ -51,7 +55,9 @@ def test_subset_reopens_with_components_metadata_and_unchanged_source(tmp_path):
         assert font.info.copyright == "Original author"
         assert font.info.openTypeNameLicense == "CC0"
         assert font.info.familyName == "Owned Scripting Sample"
-        assert font.lib["org.fontlab.fontport.sourceURL"].startswith("https://code.fontlab.com/")
+        assert font.lib["org.fontlab.fontport.sourceURL"].startswith(
+            "https://code.fontlab.com/"
+        )
     assert backend.glyphs["A"].width == 500 and len(backend.glyphs["A"].contours) == 1
 
 
@@ -74,7 +80,9 @@ def test_cycle_and_unknown_glyph_fail_before_any_output(tmp_path):
         export(backend, tmp_path / "cycle.ufo")
     assert not (tmp_path / "cycle.ufo").exists()
     with pytest.raises(KeyError):
-        export_ufo_subset(backend, ["missing"], tmp_path / "missing.ufo", family_name="Sample")
+        export_ufo_subset(
+            backend, ["missing"], tmp_path / "missing.ufo", family_name="Sample"
+        )
     assert not (tmp_path / "missing.ufo").exists()
 
 
@@ -98,5 +106,7 @@ def test_existing_outputs_and_wrong_suffixes_are_never_overwritten(tmp_path):
 def test_empty_selection_and_bad_family_name_fail_before_output(tmp_path):
     for names, family in (([], "Sample"), (["A"], "  "), ([None], "Sample")):
         with pytest.raises((TypeError, ValueError)):
-            export_ufo_subset(Backend(), names, tmp_path / "bad.ufo", family_name=family)
+            export_ufo_subset(
+                Backend(), names, tmp_path / "bad.ufo", family_name=family
+            )
     assert not (tmp_path / "bad.ufo").exists()

@@ -2,7 +2,15 @@
 """Raw owned-glyph receipts; Undo/Redo and persistence are separate host calls."""
 
 
-def mutation_phases(label, code, *, name="fontport_probe", expected_capability=None, require_geometry_change=False, history_scope="glyph"):
+def mutation_phases(
+    label,
+    code,
+    *,
+    name="fontport_probe",
+    expected_capability=None,
+    require_geometry_change=False,
+    history_scope="glyph",
+):
     yield (
         label + "-baseline",
         f"history_scope={history_scope!r}\nprobe_name={name!r}\nbefore=payload(probe_name)\nbefore_geometry=geometry_snapshot(before)\ncontrol_before=payload('V')\nhistory_before=history(probe_name)\nhistory_rows_before=len((package_history(backend) if history_scope=='package' else glyph_history(backend,probe_name))['rows'])\nresult={{'payload':before,'control':control_before,'history':history_before}}",

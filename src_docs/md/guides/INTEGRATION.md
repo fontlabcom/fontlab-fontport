@@ -157,7 +157,7 @@ on failure/cancel/iterator close and can call progress/cancellation callbacks.
 Exhaust or close its iterator; close works before the first next call too. A large
 single-file transform is synchronous and belongs outside FontLab's UI thread.
 The native acceptance driver processes a small owned UFO inside FontLab, one
-attempt per RPC with progress/native document polls between calls and a <4 s
+attempt per RPC with progress/native document polls between calls and a \<4 s
 budget. That tests cooperative between-file responsiveness for this fixture;
 large-font preemption and UI scheduling remain Fontlabapp acceptance work.
 Partial output may remain after a write failure; a batch

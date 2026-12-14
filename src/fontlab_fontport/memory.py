@@ -28,6 +28,7 @@ def _plain(value):
         return ",".join(f"{c:g}" for c in value)
     return value
 
+
 _IMAGE_DATA_UNSET = object()
 
 
@@ -70,7 +71,8 @@ class UFOBackend:
     def glyph_summaries(self, layer):
         self.check_open()
         return tuple(
-            (glyph.name, tuple(glyph.unicodes), glyph.width) for glyph in self.font.layers[layer]
+            (glyph.name, tuple(glyph.unicodes), glyph.width)
+            for glyph in self.font.layers[layer]
         )
 
     def has_glyph(self, name, layer):

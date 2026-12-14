@@ -57,6 +57,8 @@ def test_edit_guards_when_app_module_missing_then_extra_error_keeps_cause(
         return original_import(module, *args, **kwargs)
 
     monkeypatch.setattr(builtins, "__import__", import_without_app)
-    with pytest.raises(UnsupportedCapability, match=r"fontlab-fontport\[fontlab\]") as caught:
+    with pytest.raises(
+        UnsupportedCapability, match=r"fontlab-fontport\[fontlab\]"
+    ) as caught:
         host._edit_guards()
     assert caught.value.__cause__ is missing, "Keep the missing App module as the cause"

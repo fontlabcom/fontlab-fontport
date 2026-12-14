@@ -97,5 +97,6 @@ def test_documented_native_ledger_has_every_observed_id_and_counts():
         cells = [row[column].strip() for row in rows]
         assert Counter(cell.split(":", 1)[0] for cell in cells) == expected
         assert all(
-            cell == "pass" or (": " in cell and cell.split(": ", 1)[1]) for cell in cells
+            cell == "pass" or (": " in cell and cell.split(": ", 1)[1])
+            for cell in cells
         )

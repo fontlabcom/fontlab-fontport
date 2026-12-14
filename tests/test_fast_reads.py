@@ -79,7 +79,9 @@ def test_memory_glyph_summaries_when_read_then_match_each_glyph():
     assert list(backend.glyph_summaries("background")) == [("B", (), 300)]
 
 
-@pytest.mark.parametrize("make", [lambda: RFont(UFOBackend(ufo_font())), lambda: RFont(PlainBackend())])
+@pytest.mark.parametrize(
+    "make", [lambda: RFont(UFOBackend(ufo_font())), lambda: RFont(PlainBackend())]
+)
 def test_contains_when_present_or_missing_then_agrees_with_keys(make):
     font = make()
     names = set(font.keys())
@@ -122,7 +124,9 @@ def test_default_layer_when_resolved_twice_then_same_cached_layer():
     assert font.defaultLayer is font.getLayer("public.default")
 
 
-@pytest.mark.parametrize("make", [lambda: RFont(UFOBackend(ufo_font())), lambda: RFont(PlainBackend())])
+@pytest.mark.parametrize(
+    "make", [lambda: RFont(UFOBackend(ufo_font())), lambda: RFont(PlainBackend())]
+)
 def test_glyph_summaries_when_read_then_match_per_glyph_reads(make):
     font = make()
     expected = {(g.name, tuple(g.unicodes), g.width) for g in font}
@@ -206,7 +210,10 @@ def native_backend():
 
 def test_native_summaries_when_master_or_layer_then_rows_and_names_agree():
     backend, calls = native_backend()
-    assert backend.glyph_summaries("Regular") == (("A", (65,), 600), ("V", (86, 118), 550))
+    assert backend.glyph_summaries("Regular") == (
+        ("A", (65,), 600),
+        ("V", (86, 118), 550),
+    )
     assert backend.glyph_names("Regular") == ("A", "V")
     assert calls == [], "A master layer skips the font-wide layer scan"
     assert backend.glyph_summaries("aux") == (("A", (65,), 610),)

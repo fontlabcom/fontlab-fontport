@@ -98,14 +98,14 @@ Fontport has no UI (issue 201). FontLab editors now live in `fontlabapp.fontui`
 for one release: old factory and module access raises `ImportError` naming the
 corresponding App home. The restored factories are:
 
-| Factory | Input and purpose |
-| --- | --- |
-| `font_info_editor(font, parent=None, on_apply=None)` | Stage font information |
-| `groups_editor(font, parent=None, on_apply=None)` | Edit explicit groups |
-| `kerning_editor(font, parent=None, on_apply=None)` | Inspect/edit kerning |
-| `transform_editor(font, name=None, parent=None, on_change=None)` | Preview a detached affine glyph transform |
-| `batch_panel(recipe, parent=None, on_finish=None, python=None)` | Run a recipe callback over source UFOs |
-| `glyph_sequence(font, parent=None, on_select=None)` | Preview text or slash-separated glyph names |
+| Factory                                                          | Input and purpose                           |
+| ---------------------------------------------------------------- | ------------------------------------------- |
+| `font_info_editor(font, parent=None, on_apply=None)`             | Stage font information                      |
+| `groups_editor(font, parent=None, on_apply=None)`                | Edit explicit groups                        |
+| `kerning_editor(font, parent=None, on_apply=None)`               | Inspect/edit kerning                        |
+| `transform_editor(font, name=None, parent=None, on_change=None)` | Preview a detached affine glyph transform   |
+| `batch_panel(recipe, parent=None, on_finish=None, python=None)`  | Run a recipe callback over source UFOs      |
+| `glyph_sequence(font, parent=None, on_select=None)`              | Preview text or slash-separated glyph names |
 
 ```python
 # old (removed): from fontlab_fontport.ui import font_info_editor
@@ -136,18 +136,18 @@ compatibility in Glyport, and FontParts/UFO code in Fontport.
 
 ## Module map
 
-| Modules under `src/fontlab_fontport/` | Role |
-| --- | --- |
-| `pens`, `transfer` | FontGate pens and detached glyph conversion |
-| `backend`, `memory`, `live`, `live_objects`, `lifetime` | Backend protocol, offline models and live handles |
-| `host`, `application`, `world`, `capabilities` | Native document bridge, ownership and limits |
-| `info`, `groups`, `kerning`, `*_edit`, `native_groups`, `native_kerning` | Data validation, staging and native mappings |
-| `fontdata`, `native_features`, `native_feature_split` | Lib and feature source boundaries |
-| `interchange`, `export`, `paths`, `deploy` | UFO sessions, selected export, absolute paths and startup launcher |
-| `recipe`, `recipes`, `operations`, `batch`, `designspace`, `glyphrun` | Affine recipes, batch, axis inspection and sequence layout |
-| `designspace_io`, `native_import` | `export_designspace(backend, "Font.designspace")`: axes, sources, instances and one UFO per master (per-master kerning; no rules or per-master groups); `import_designspace(path)` / `import_ufo_native(path)` open them through the native opener |
-| `ui/`, `feature_blocks` | UI tombstone (editors moved to `fontlabapp.fontui`) and deprecated lazy feature forwarder |
-| `testing`, `testing_exclusions` | Upstream FontParts yardstick and named exclusions |
+| Modules under `src/fontlab_fontport/`                                    | Role                                                                                                                                                                                                                                               |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pens`, `transfer`                                                       | FontGate pens and detached glyph conversion                                                                                                                                                                                                        |
+| `backend`, `memory`, `live`, `live_objects`, `lifetime`                  | Backend protocol, offline models and live handles                                                                                                                                                                                                  |
+| `host`, `application`, `world`, `capabilities`                           | Native document bridge, ownership and limits                                                                                                                                                                                                       |
+| `info`, `groups`, `kerning`, `*_edit`, `native_groups`, `native_kerning` | Data validation, staging and native mappings                                                                                                                                                                                                       |
+| `fontdata`, `native_features`, `native_feature_split`                    | Lib and feature source boundaries                                                                                                                                                                                                                  |
+| `interchange`, `export`, `paths`, `deploy`                               | UFO sessions, selected export, absolute paths and startup launcher                                                                                                                                                                                 |
+| `recipe`, `recipes`, `operations`, `batch`, `designspace`, `glyphrun`    | Affine recipes, batch, axis inspection and sequence layout                                                                                                                                                                                         |
+| `designspace_io`, `native_import`                                        | `export_designspace(backend, "Font.designspace")`: axes, sources, instances and one UFO per master (per-master kerning; no rules or per-master groups); `import_designspace(path)` / `import_ufo_native(path)` open them through the native opener |
+| `ui/`, `feature_blocks`                                                  | UI tombstone (editors moved to `fontlabapp.fontui`) and deprecated lazy feature forwarder                                                                                                                                                          |
+| `testing`, `testing_exclusions`                                          | Upstream FontParts yardstick and named exclusions                                                                                                                                                                                                  |
 
 `tests/` holds offline regressions; `tests/native_drivers/` holds phased host probes (test harness, not shipped);
 `examples/fontparts/` has 19 owned-font examples. `tools/fontparts-coverage.py` maintains [the coverage report](guides/FONTPARTS-COVERAGE.md).

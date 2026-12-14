@@ -29,17 +29,17 @@ default fixture. Repeat the hinted refusal probe with the GetGo hint VFJ.
 Append --dry-run for offline wrapper validation. Native phases retain the
 3-second Python budget and 4-second wall-time gate.
 
-| Ticket | Implementation | C4 acceptance |
-|---|---|---|
-| T10a | host.py marks shapeData changed after clearContours | Clear, Undo triangle, Redo empty; one history row. |
-| T10b | host.py marks component shape changed after transform | Undo restores 10/20, Redo restores 30/40; one row. |
-| T14 | round10_history.py visits glyph/layers/shapes/shapeData | Observe their historyStates/currentHistoryState, excluding initial state 0; union accepted row IDs increases by one; Undo/Redo matches payloads. Raw per-object state remains in receipts. |
-| T15 | round10_payloads.py | Only a bare empty elementData shape equals absent geometry. Other metadata, hints, transforms and unrelated glyphs remain checked. |
-| T16 | recipes.py and round10.py | Rounded FlattenPen digest equals readback; one row, Undo/Redo. Rounding tolerance is <=0.5 per sampled axis; see LIVE-PEN-RECIPES.md. |
-| T17 | info.py | Medio exported width IntEnum becomes plain int; import and VFJ reopen pass. Bool remains rejected. |
-| T18 | round10_payloads.py | Ignore only per-layer active UI state, named fontlab.layer.activeUIState; retain raw expected/observed payloads. |
-| T19 | round10_transfer.py and round10.py | Georgian export/import succeeds without any reply reaching 64 KiB. Large JSON, including metadata and failures, is transferred as 8 KiB base64 chunks in separate calls, hash/length checked and released. |
-| T20 | info.py | Both upstream fractional UPM tests produce info.unitsPerEm.fractional, with zero unclassified failures. |
+| Ticket | Implementation                                          | C4 acceptance                                                                                                                                                                                              |
+| ------ | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T10a   | host.py marks shapeData changed after clearContours     | Clear, Undo triangle, Redo empty; one history row.                                                                                                                                                         |
+| T10b   | host.py marks component shape changed after transform   | Undo restores 10/20, Redo restores 30/40; one row.                                                                                                                                                         |
+| T14    | round10_history.py visits glyph/layers/shapes/shapeData | Observe their historyStates/currentHistoryState, excluding initial state 0; union accepted row IDs increases by one; Undo/Redo matches payloads. Raw per-object state remains in receipts.                 |
+| T15    | round10_payloads.py                                     | Only a bare empty elementData shape equals absent geometry. Other metadata, hints, transforms and unrelated glyphs remain checked.                                                                         |
+| T16    | recipes.py and round10.py                               | Rounded FlattenPen digest equals readback; one row, Undo/Redo. Rounding tolerance is \<=0.5 per sampled axis; see LIVE-PEN-RECIPES.md.                                                                     |
+| T17    | info.py                                                 | Medio exported width IntEnum becomes plain int; import and VFJ reopen pass. Bool remains rejected.                                                                                                         |
+| T18    | round10_payloads.py                                     | Ignore only per-layer active UI state, named fontlab.layer.activeUIState; retain raw expected/observed payloads.                                                                                           |
+| T19    | round10_transfer.py and round10.py                      | Georgian export/import succeeds without any reply reaching 64 KiB. Large JSON, including metadata and failures, is transferred as 8 KiB base64 chunks in separate calls, hash/length checked and released. |
+| T20    | info.py                                                 | Both upstream fractional UPM tests produce info.unitsPerEm.fractional, with zero unclassified failures.                                                                                                    |
 
 The empty-shape equivalence is named fontlab.save.emptyShape. Receipt comparison
 notes disclose both semantic exclusions; root-level active and decorated empty

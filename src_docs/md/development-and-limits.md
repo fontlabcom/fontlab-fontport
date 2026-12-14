@@ -28,6 +28,7 @@ fontport_check python -B -m pytest -p no:cacheprovider -q
 fontport_check python -B -m pytest -p no:cacheprovider -q -k 'readme or docs_when_app_floor'
 fontport_check ruff check --no-cache src tests
 ```
+
 Checks run the offline suite, docs and lint; optional compilation needs ufo2ft. The project launcher uses an outdated lock.
 
 Offline tests are not native proof. Native work needs installed artifacts,
@@ -36,7 +37,6 @@ in a dedicated FontLab session. Restart after each mutating suite; never use
 borrowed user documents. Pass absolute paths and split work around the fixed
 five-second host deadline. Do not construct a QApplication or second event loop.
 The startup launcher is a file for host startup, not input to `run_python`.
-
 
 ## Complete classification and native boundary
 

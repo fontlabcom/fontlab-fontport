@@ -409,9 +409,10 @@ def note_scene(scene):
         id=2, fgId=12, fgPackage=NativeFont(id=12, glyphs=[scene.other_record])
     )
     scene.workspace.currentPackage = scene.other
-    scene.workspace.findPackageId = lambda key: {11: scene.package, 12: scene.other}.get(
-        key
-    )
+    scene.workspace.findPackageId = lambda key: {
+        11: scene.package,
+        12: scene.other,
+    }.get(key)
     return scene
 
 

@@ -122,7 +122,10 @@ def arguments(argv=None):
         parser.error("fontlab_fontport unavailable in --source paths")
     args.origin = str(Path(spec.origin).resolve())
     args.source = [str(p.resolve()) for p in args.source]
-    args.source += [str(root / "tests" / "native_drivers"), str(root / "examples/fontparts")]
+    args.source += [
+        str(root / "tests" / "native_drivers"),
+        str(root / "examples/fontparts"),
+    ]
     return args
 
 

@@ -31,4 +31,8 @@ def package_history(backend):
     package = backend._package()
     index = int(package.currentHistoryState())
     rows = sorted({int(v) for v in package.historyStates(True) if int(v) > 0})
-    return {"index": index, "rows": rows, "objects": [{"kind": "package", "index": index, "rows": rows}]}
+    return {
+        "index": index,
+        "rows": rows,
+        "objects": [{"kind": "package", "index": index, "rows": rows}],
+    }

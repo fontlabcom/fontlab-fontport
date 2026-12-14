@@ -70,18 +70,22 @@ def test_adapter_when_imported_then_uses_only_public_fontlab_pens_names():
     imported = [
         (node.module, alias.name)
         for node in ast.walk(tree)
-        if isinstance(node, ast.ImportFrom) and (node.module or "").startswith("fontlab_pens")
+        if isinstance(node, ast.ImportFrom)
+        and (node.module or "").startswith("fontlab_pens")
         for alias in node.names
     ]
     private = [
         (module, name)
         for module, name in imported
-        if name.startswith("_") or any(part.startswith("_") for part in module.split("."))
+        if name.startswith("_")
+        or any(part.startswith("_") for part in module.split("."))
     ]
     assert not private, f"Fontport must use only public fontlab_pens names: {private}"
     top_level = [name for module, name in imported if module == "fontlab_pens"]
     missing = [name for name in top_level if name not in fontlab_pens.__all__]
-    assert not missing, f"names imported from fontlab_pens must be in its __all__: {missing}"
+    assert not missing, (
+        f"names imported from fontlab_pens must be in its __all__: {missing}"
+    )
 
 
 def test_adapter_pen_when_constructed_then_runs_the_staging_initialiser():
@@ -90,5 +94,7 @@ def test_adapter_pen_when_constructed_then_runs_the_staging_initialiser():
     from fontlab_fontport.pens import FontGatePointPen
 
     pen = FontGatePointPen(None)
-    assert isinstance(pen, StagingPointPen), "adapter must build on the public StagingPointPen"
+    assert isinstance(pen, StagingPointPen), (
+        "adapter must build on the public StagingPointPen"
+    )
     assert pen._points is None, "StagingPointPen.__init__ must have run"

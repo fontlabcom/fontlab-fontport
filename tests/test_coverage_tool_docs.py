@@ -3,6 +3,7 @@
 
 These tests do not refresh the committed 1797-row ledger or native acceptance.
 """
+
 import importlib.util
 import json
 import sys
@@ -24,14 +25,27 @@ def tool():
 def native_run(directory, rows, **overrides):
     run = directory / "owned-run"
     run.mkdir(parents=True)
-    (run / "receipts.jsonl").write_text("{}\n" + "".join(json.dumps({"result": row}) + "\n" for row in rows))
+    (run / "receipts.jsonl").write_text(
+        "{}\n" + "".join(json.dumps({"result": row}) + "\n" for row in rows)
+    )
     result = {"ok": True, "failures": [], "upstream_counts": {"pass": len(rows)}}
     result.update(overrides)
     (run / "result.json").write_text(json.dumps(result))
     return run
 
 
-@pytest.mark.parametrize("fault", ["missing-run", "multiple-runs", "duplicate-id", "missing-id", "not-ok", "failures", "counts"])
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "missing-run",
+        "multiple-runs",
+        "duplicate-id",
+        "missing-id",
+        "not-ok",
+        "failures",
+        "counts",
+    ],
+)
 def test_native_receipts_when_inconsistent_then_refuse(tool, tmp_path, fault):
     rows = [{"id": "owned.a", "status": "pass"}]
     if fault == "missing-run":
@@ -40,7 +54,15 @@ def test_native_receipts_when_inconsistent_then_refuse(tool, tmp_path, fault):
         return
     if fault == "duplicate-id":
         rows *= 2
-    overrides = {"ok": False} if fault == "not-ok" else {"failures": ["owned failure"]} if fault == "failures" else {"upstream_counts": {}} if fault == "counts" else {}
+    overrides = (
+        {"ok": False}
+        if fault == "not-ok"
+        else {"failures": ["owned failure"]}
+        if fault == "failures"
+        else {"upstream_counts": {}}
+        if fault == "counts"
+        else {}
+    )
     native_run(tmp_path, rows, **overrides)
     if fault == "multiple-runs":
         another = tmp_path / "another"
@@ -51,7 +73,9 @@ def test_native_receipts_when_inconsistent_then_refuse(tool, tmp_path, fault):
         tool.load_native(tmp_path, expected)
 
 
-def test_evidence_lookup_when_bounded_ancestors_supplied_then_resolves_or_refuses(tool, tmp_path, monkeypatch):
+def test_evidence_lookup_when_bounded_ancestors_supplied_then_resolves_or_refuses(
+    tool, tmp_path, monkeypatch
+):
     ancestor = tmp_path / "owned-ancestor"
     monkeypatch.setattr(tool, "ROOT", SimpleNamespace(parents=[ancestor]))
     with pytest.raises(ValueError, match="evidence not found"):
@@ -66,7 +90,9 @@ def cli_fixture(tool, tmp_path, monkeypatch):
     root = tmp_path / "owned-source"
     document = root / "src_docs/md/guides/FONTPARTS-COVERAGE.md"
     document.parent.mkdir(parents=True)
-    document.write_text("# Test-only owned fixture ledger\n\n## Per-test ledger\nold fixture rows\n")
+    document.write_text(
+        "# Test-only owned fixture ledger\n\n## Per-test ledger\nold fixture rows\n"
+    )
     monkeypatch.setattr(tool, "ROOT", root)
     ids = ["owned.a", "owned.b", "owned.c"]
     cases = [SimpleNamespace(id=lambda name=name: name) for name in ids]
@@ -77,23 +103,52 @@ def cli_fixture(tool, tmp_path, monkeypatch):
     receipts = root / "verification/issue-105/round10"
     receipts.mkdir(parents=True)
     rows = [
-        {"id": ids[0], "status": "pass", "errors": [], "skipped": [], "fixtures": [{"family": "owned", "route": "memory"}]},
-        {"id": ids[1], "status": "UnsupportedCapability", "errors": ["Traceback\nOwned | capability", "Traceback\nOwned | capability"], "skipped": [], "fixtures": []},
-        {"id": ids[2], "status": "pass", "errors": [], "skipped": ["owned skip reason"], "fixtures": []},
+        {
+            "id": ids[0],
+            "status": "pass",
+            "errors": [],
+            "skipped": [],
+            "fixtures": [{"family": "owned", "route": "memory"}],
+        },
+        {
+            "id": ids[1],
+            "status": "UnsupportedCapability",
+            "errors": [
+                "Traceback\nOwned | capability",
+                "Traceback\nOwned | capability",
+            ],
+            "skipped": [],
+            "fixtures": [],
+        },
+        {
+            "id": ids[2],
+            "status": "pass",
+            "errors": [],
+            "skipped": ["owned skip reason"],
+            "fixtures": [],
+        },
     ]
     for mode in ["fontshell", "memory"]:
-        (receipts / (mode + ".jsonl")).write_text("".join(json.dumps(row) + "\n" for row in rows))
-    monkeypatch.setattr(sys, "argv", ["coverage-fixture", "--native-evidence", str(native)])
+        (receipts / (mode + ".jsonl")).write_text(
+            "".join(json.dumps(row) + "\n" for row in rows)
+        )
+    monkeypatch.setattr(
+        sys, "argv", ["coverage-fixture", "--native-evidence", str(native)]
+    )
     return tool, root, document, receipts, cases, rows
 
 
 @pytest.mark.parametrize("reuse", [False, True])
-def test_cli_when_authored_guide_moved_then_keeps_fixture_classifications_and_output_boundary(cli_fixture, monkeypatch, reuse):
+def test_cli_when_authored_guide_moved_then_keeps_fixture_classifications_and_output_boundary(
+    cli_fixture, monkeypatch, reuse
+):
     tool, root, document, receipts, cases, rows = cli_fixture
     calls = []
+
     def run_owned_case(case, generator):
         calls.append((case.id(), generator.fontshell))
         return rows[cases.index(case)]
+
     monkeypatch.setattr(tool, "run_test", run_owned_case)
     if reuse:
         monkeypatch.setattr(sys, "argv", [*sys.argv, "--reuse-parity"])
@@ -105,14 +160,18 @@ def test_cli_when_authored_guide_moved_then_keeps_fixture_classifications_and_ou
     assert "UnsupportedCapability: Owned  /  capability" in text
     assert "pass: owned skip reason" in text
     assert "owned=memory" in text
-    assert not (root / "docs").exists(), "Maintenance must never rewrite generated website output"
+    assert not (root / "docs").exists(), (
+        "Maintenance must never rewrite generated website output"
+    )
     assert len(calls) == (0 if reuse else 6)
     if reuse:
         assert {p.name: p.read_bytes() for p in receipts.glob("*.jsonl")} == before
 
 
 @pytest.mark.parametrize("fault", ["wrong-id", "duplicate-id", "unclassified"])
-def test_cli_when_hostfree_receipts_invalid_then_refuses_before_writing_guide(cli_fixture, monkeypatch, fault):
+def test_cli_when_hostfree_receipts_invalid_then_refuses_before_writing_guide(
+    cli_fixture, monkeypatch, fault
+):
     tool, _root, document, receipts, _cases, rows = cli_fixture
     monkeypatch.setattr(sys, "argv", [*sys.argv, "--reuse-parity"])
     bad = [dict(row) for row in rows]
@@ -122,7 +181,9 @@ def test_cli_when_hostfree_receipts_invalid_then_refuses_before_writing_guide(cl
         bad[0]["id"] = bad[1]["id"]
     else:
         bad[0]["status"] = "unclassified"
-    (receipts / "fontshell.jsonl").write_text("".join(json.dumps(row) + "\n" for row in bad))
+    (receipts / "fontshell.jsonl").write_text(
+        "".join(json.dumps(row) + "\n" for row in bad)
+    )
     before = document.read_bytes()
     with pytest.raises((ValueError, RuntimeError)):
         tool.main()

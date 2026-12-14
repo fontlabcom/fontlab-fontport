@@ -54,8 +54,11 @@ def values_close(left, right, atol=READBACK_ATOL):
         a, b = left.split(), right.split()
         return len(a) == len(b) and all(
             x == y
-            or (_number(x) is not None and _number(y) is not None
-                and abs(_number(x) - _number(y)) <= atol)
+            or (
+                _number(x) is not None
+                and _number(y) is not None
+                and abs(_number(x) - _number(y)) <= atol
+            )
             for x, y in zip(a, b, strict=True)
         )
     if isinstance(left, bool) or isinstance(right, bool):
@@ -74,10 +77,14 @@ def geometry_snapshot(value):
     import json
 
     canonical = canonical_payload(value)
-    layers = None if canonical is None else [
-        {"name": layer.get("name"), "elements": layer.get("elements", [])}
-        for layer in canonical.get("layers", [])
-    ]
+    layers = (
+        None
+        if canonical is None
+        else [
+            {"name": layer.get("name"), "elements": layer.get("elements", [])}
+            for layer in canonical.get("layers", [])
+        ]
+    )
     return json.dumps(layers, sort_keys=True, ensure_ascii=True)
 
 

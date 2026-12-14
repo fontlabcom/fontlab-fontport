@@ -70,7 +70,8 @@ def test_vfj_save_refuses_preexisting_legacy_group_flags_before_native_write(tmp
 def test_explicit_capability_catalog_has_all_structured_native_routes():
     assert set(STRUCTURED_ROUTES) == STRUCTURED_FIELDS
     assert all(
-        row["bound"] in ((True, "key-master") if "native_source" in row else ("unknown",))
+        row["bound"]
+        in ((True, "key-master") if "native_source" in row else ("unknown",))
         and (row["write"] is None or row["write"].startswith("flPackage."))
         for row in STRUCTURED_ROUTES.values()
     )

@@ -39,7 +39,7 @@ Read-only source root: `<FontLab C++ source checkout>` (FontLab Ltd. internal, r
 - Proteus/pygate/pyflitems.cpp:134–159 maps notifyChangesApplied's object list;
   pre/post notification alone cannot isolate mutable shape data.
 - Existing Python route: fontlab-glyport/src/fontlab_glyport/model/
-  fontlab_backend.py:1559–1604 (_prepare/_own_shape).
+  fontlab_backend.py:1559–1604 (\_prepare/\_own_shape).
 - Native evidence: workspace verification/issue-101-ecosystem/evidence/
   glyport-model/probe_undo_first_edit.json (pre-notify gives a restoring Undo plus
   a no-op row), and glyport-matrix/probe_undo_cloned_shape.json (in-place mutation

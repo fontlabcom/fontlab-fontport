@@ -45,7 +45,9 @@ def _jobs(jobs: Iterable[tuple[str | Path, str | Path]]) -> list[tuple[Path, Pat
     for _, target in result:
         if any(parent in sources for parent in target.parents):
             raise ValueError("Batch destination must be outside every source UFO")
-    source_ids = {(info.st_dev, info.st_ino) for info in (source.stat() for source in sources)}
+    source_ids = {
+        (info.st_dev, info.st_ino) for info in (source.stat() for source in sources)
+    }
     for _, target in result:
         for parent in target.parents:
             try:

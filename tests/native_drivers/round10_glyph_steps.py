@@ -6,7 +6,10 @@ from round10_common_steps import mutation_phases
 
 def phases():
     yield from mutation_phases(
-        "glyph-create", "font.newGlyph('fontport_created')", name="fontport_created", history_scope="package"
+        "glyph-create",
+        "font.newGlyph('fontport_created')",
+        name="fontport_created",
+        history_scope="package",
     )
     operations = {
         "contours": "with font.edit_glyph(probe_name,undo_name='Owned triangle') as g:\n    p=g.getPen()\n    p.moveTo((0,0))\n    p.lineTo((100,0))\n    p.lineTo((0,100))\n    p.closePath()",
@@ -40,8 +43,18 @@ def phases():
     }
     for name, code in operations.items():
         yield from mutation_phases(
-            "glyph-" + name, code, expected_capability=refusals.get(name),
-            require_geometry_change=name in {"contours", "live-pen", "appendPoint", "clearContours", "component-add", "component-transform"}
+            "glyph-" + name,
+            code,
+            expected_capability=refusals.get(name),
+            require_geometry_change=name
+            in {
+                "contours",
+                "live-pen",
+                "appendPoint",
+                "clearContours",
+                "component-add",
+                "component-transform",
+            },
         )
 
 

@@ -6,8 +6,6 @@ this_file: DEPENDENCIES.md
 
 Only conditional installer requirements use `packaging==26.3` in an external uv-managed Python environment. FontLab itself imports only the standard library; no permanent project dependency was added. An unavailable helper fails before sibling execution.
 
-
-
 Round 10 uses these same real upstream packages: fontParts.test (1.1.1) supplies
 the 1,797-ID yardstick and fontshell parity; defcon supplies live models and
 notifications; ufoLib2 supplies the host-free backend and whole-UFO staging;
@@ -18,17 +16,17 @@ is unavailable and is exposed as a capability flag rather than emulated.
 
 # Dependencies
 
-| Package | Purpose |
-| --- | --- |
-| fontParts >=1.1.1,<1.2 | Real FontParts objects; dispatcher compatibility tested against 1.1.1 |
-| defcon 0.12+ | Live glyph objects, change notifications and rollback snapshots |
-| fontlab-python-pens | Zero-dependency fontTools-compatible pen protocol for FontLab layers and elements; the FontGate point pen and reader (Issue 235). Unpublished: resolved from the sibling checkout, unpinned (untagged dev version) |
-| fontTools | Point/segment pen protocols, geometry and UFO tools |
-| fontPens | Existing composable pen algorithms |
-| ufoLib2 | UFO3 interchange and persistence |
-| hatchling / hatch-vcs | Packaging and Git-derived versions |
-| pytest / pytest-cov | Development verification |
-| ufo2ft (`fontbuild` extra) | Optional external TTF compilation of the selected UFO geometry export |
+| Package                    | Purpose                                                                                                                                                                                                            |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| fontParts >=1.1.1,\<1.2    | Real FontParts objects; dispatcher compatibility tested against 1.1.1                                                                                                                                              |
+| defcon 0.12+               | Live glyph objects, change notifications and rollback snapshots                                                                                                                                                    |
+| fontlab-python-pens        | Zero-dependency fontTools-compatible pen protocol for FontLab layers and elements; the FontGate point pen and reader (Issue 235). Unpublished: resolved from the sibling checkout, unpinned (untagged dev version) |
+| fontTools                  | Point/segment pen protocols, geometry and UFO tools                                                                                                                                                                |
+| fontPens                   | Existing composable pen algorithms                                                                                                                                                                                 |
+| ufoLib2                    | UFO3 interchange and persistence                                                                                                                                                                                   |
+| hatchling / hatch-vcs      | Packaging and Git-derived versions                                                                                                                                                                                 |
+| pytest / pytest-cov        | Development verification                                                                                                                                                                                           |
+| ufo2ft (`fontbuild` extra) | Optional external TTF compilation of the selected UFO geometry export                                                                                                                                              |
 
 FontParts also installs booleanOperations and fontMath; defcon is a direct
 dependency because the live environment imports it explicitly. No
@@ -57,7 +55,6 @@ Round-11 native client execution uses this checkout's dependency environment
 plus the local fontlab-remopy project via uv --with. Dry-runs use that identical
 resolution and never import or contact Remopy/FontLab. Native host dependency
 versions must still match the startup receipts; restart before each suite.
-
 
 ## Optional FontLab integration: `fontlab` extra
 

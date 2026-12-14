@@ -66,8 +66,10 @@ def glyph_receipt(expected, observed):
         "equal": (
             expected_digest == observed_digest
             and all(
-                ("" if left[key] is None else left[key]) == ("" if right[key] is None else right[key])
-                if key == "note" else left[key] == right[key]
+                ("" if left[key] is None else left[key])
+                == ("" if right[key] is None else right[key])
+                if key == "note"
+                else left[key] == right[key]
                 for key in fields
             )
             and expected_anchors == observed_anchors

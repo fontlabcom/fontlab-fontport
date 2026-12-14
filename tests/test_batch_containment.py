@@ -1,5 +1,6 @@
 # this_file: tests/test_batch_containment.py
 """Eager all-input containment with real UFOs and exact input preservation."""
+
 import base64
 import hashlib
 import os
@@ -30,7 +31,9 @@ def file_tree(path: Path) -> dict:
             row.update(kind="directory")
         else:
             data = item.read_bytes()
-            row.update(kind="file", bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
+            row.update(
+                kind="file", bytes=len(data), sha256=hashlib.sha256(data).hexdigest()
+            )
         rows[str(item.relative_to(path))] = row
     return rows
 
@@ -53,7 +56,9 @@ def owned(tmp_path):
         font.kerning[("A", "C")] = -25 - index
         font.images["owned.png"] = PNG
         font.data["owned/payload.bin"] = bytes([0, index, 255])
-        font["A"].image = Image("owned.png", (1.25, .2, -.1, .9, 13.5, -17.75), ".1,.2,.3,.4")
+        font["A"].image = Image(
+            "owned.png", (1.25, 0.2, -0.1, 0.9, 13.5, -17.75), ".1,.2,.3,.4"
+        )
         layer = font.layers.newLayer("owned.background")
         layer.color = "0.1,0.2,0.3,1"
         layer.lib["owned"] = {"index": index}
@@ -70,16 +75,38 @@ def owned(tmp_path):
     destination_alias = base / "destination-parent"
     destination_alias.symlink_to(paths[1], target_is_directory=True)
     before_files = [file_tree(p) for p in paths]
-    with Font.open(paths[0], lazy=False) as first, Font.open(paths[1], lazy=False) as second:
+    with (
+        Font.open(paths[0], lazy=False) as first,
+        Font.open(paths[1], lazy=False) as second,
+    ):
         try:
             yield base, paths[0], paths[1], source_alias, destination_alias
         finally:
-            assert [file_tree(p) for p in paths] == before_files, "complete input trees changed"
-            with Font.open(paths[0], lazy=False) as after_first, Font.open(paths[1], lazy=False) as after_second:
-                assert first == after_first and second == after_second, "complete reopened input models changed"
+            assert [file_tree(p) for p in paths] == before_files, (
+                "complete input trees changed"
+            )
+            with (
+                Font.open(paths[0], lazy=False) as after_first,
+                Font.open(paths[1], lazy=False) as after_second,
+            ):
+                assert first == after_first and second == after_second, (
+                    "complete reopened input models changed"
+                )
 
 
-@pytest.mark.parametrize("case", ["later-input", "reversed-order", "direct-self", "deep-self", "other-direct", "source-alias", "destination-parent-alias", "both-aliases"])
+@pytest.mark.parametrize(
+    "case",
+    [
+        "later-input",
+        "reversed-order",
+        "direct-self",
+        "deep-self",
+        "other-direct",
+        "source-alias",
+        "destination-parent-alias",
+        "both-aliases",
+    ],
+)
 def test_run_when_target_inside_any_input_then_eagerly_refuses(owned, case):
     base, a, b, alias, dest_alias = owned
     plans = {
@@ -89,7 +116,10 @@ def test_run_when_target_inside_any_input_then_eagerly_refuses(owned, case):
         "deep-self": [(a, a / "new/deep/result.ufo")],
         "other-direct": [(a, b / "result.ufo"), (b, base / "safe.ufo")],
         "source-alias": [(alias, a / "result.ufo")],
-        "destination-parent-alias": [(a, dest_alias / "new/result.ufo"), (b, base / "safe.ufo")],
+        "destination-parent-alias": [
+            (a, dest_alias / "new/result.ufo"),
+            (b, base / "safe.ufo"),
+        ],
         "both-aliases": [(alias, dest_alias / "result.ufo"), (b, base / "safe.ufo")],
     }
     jobs = plans[case]
@@ -106,7 +136,22 @@ def test_run_when_target_inside_any_input_then_eagerly_refuses(owned, case):
         assert not any(target.exists() for _, target in jobs)
 
 
-@pytest.mark.parametrize("case", ["equal-self", "equal-other", "containing-existing", "existing-file", "existing-directory", "duplicate", "duplicate-alias", "missing-later", "relative", "empty", "over-limit"])
+@pytest.mark.parametrize(
+    "case",
+    [
+        "equal-self",
+        "equal-other",
+        "containing-existing",
+        "existing-file",
+        "existing-directory",
+        "duplicate",
+        "duplicate-alias",
+        "missing-later",
+        "relative",
+        "empty",
+        "over-limit",
+    ],
+)
 def test_run_when_existing_validation_refuses_then_no_reservation_or_write(owned, case):
     base, a, b, alias, _ = owned
     existing_file = base / "existing-file.ufo"
@@ -123,8 +168,14 @@ def test_run_when_existing_validation_refuses_then_no_reservation_or_write(owned
         "existing-file": ([(a, existing_file)], FileExistsError),
         "existing-directory": ([(a, existing_dir)], FileExistsError),
         "duplicate": ([(a, target), (b, target)], ValueError),
-        "duplicate-alias": ([(a, target), (alias, target_parent_alias / "new.ufo")], ValueError),
-        "missing-later": ([(a, target), (base / "missing.ufo", base / "other.ufo")], FileNotFoundError),
+        "duplicate-alias": (
+            [(a, target), (alias, target_parent_alias / "new.ufo")],
+            ValueError,
+        ),
+        "missing-later": (
+            [(a, target), (base / "missing.ufo", base / "other.ufo")],
+            FileNotFoundError,
+        ),
         "relative": ([(a, Path("relative.ufo"))], ValueError),
         "empty": ([], ValueError),
         "over-limit": ([(a, base / f"out-{i}.ufo") for i in range(257)], ValueError),
@@ -137,29 +188,54 @@ def test_run_when_existing_validation_refuses_then_no_reservation_or_write(owned
     assert existing_file.read_bytes() == b"retained" and existing_dir.is_dir()
 
 
-@pytest.mark.parametrize("case", ["ancestor-directory-siblings", "textual-prefix-sibling"])
-def test_run_when_targets_outside_inputs_then_outputs_reopen_and_inputs_match(owned, case):
+@pytest.mark.parametrize(
+    "case", ["ancestor-directory-siblings", "textual-prefix-sibling"]
+)
+def test_run_when_targets_outside_inputs_then_outputs_reopen_and_inputs_match(
+    owned, case
+):
     base, a, b, _, _ = owned
     folder = base if case == "ancestor-directory-siblings" else base / "A.ufo-sibling"
     targets = [folder / "A-transformed.ufo", folder / "B-transformed.ufo"]
     runner, progress = BatchRunner(), []
-    iterator = runner.run(zip([a, b], targets, strict=False), Recipe(matrix=(2, 0, 0, 2, 10, 20)), progress=progress.append)
+    iterator = runner.run(
+        zip([a, b], targets, strict=False),
+        Recipe(matrix=(2, 0, 0, 2, 10, 20)),
+        progress=progress.append,
+    )
     assert runner.running
     try:
         results = list(iterator)
     finally:
         iterator.close()
-    assert all(r.ok for r in results) and len(results) == 2 and progress == results and not runner.running
+    assert (
+        all(r.ok for r in results)
+        and len(results) == 2
+        and progress == results
+        and not runner.running
+    )
     for index, target in enumerate(targets):
-        with Font.open(target, lazy=False) as out, Font.open([a, b][index], lazy=False) as original:
+        with (
+            Font.open(target, lazy=False) as out,
+            Font.open([a, b][index], lazy=False) as original,
+        ):
             assert out["A"].width == (500 + index * 17) * 2
-            assert (out["A"].contours[0].points[0].x, out["A"].contours[0].points[0].y) == (30, 60)
+            assert (
+                out["A"].contours[0].points[0].x,
+                out["A"].contours[0].points[0].y,
+            ) == (30, 60)
             assert out["A"].anchors[0].x == 50 and out["A"].anchors[0].y == 420
             assert out["C"].components[0].transformation == (1, 0, 0, 1, 60, 80)
             assert out.layers["owned.background"]["A"].width == (500 + index * 17) * 2
             assert out.features == original.features and out.info == original.info
-            assert out.groups == original.groups and out.kerning == original.kerning and out.lib == original.lib
-            assert dict(out.data) == dict(original.data) and dict(out.images) == dict(original.images)
+            assert (
+                out.groups == original.groups
+                and out.kerning == original.kerning
+                and out.lib == original.lib
+            )
+            assert dict(out.data) == dict(original.data) and dict(out.images) == dict(
+                original.images
+            )
 
 
 def test_close_when_old_iterator_reclosed_then_new_reservation_survives(owned):
@@ -186,7 +262,12 @@ def test_run_when_cancelled_or_item_fails_then_reservation_released(owned, case)
     bad = base / "malformed.ufo"
     bad.mkdir()
     runner, progress = BatchRunner(), []
-    iterator = runner.run([(a if case == "cancel" else bad, base / "out.ufo")], Recipe(), progress=progress.append, cancelled=lambda: case == "cancel")
+    iterator = runner.run(
+        [(a if case == "cancel" else bad, base / "out.ufo")],
+        Recipe(),
+        progress=progress.append,
+        cancelled=lambda: case == "cancel",
+    )
     try:
         results = list(iterator)
     finally:
@@ -195,12 +276,23 @@ def test_run_when_cancelled_or_item_fails_then_reservation_released(owned, case)
     if case == "cancel":
         assert results == [] and progress == [] and not (base / "out.ufo").exists()
     else:
-        assert len(results) == 1 and not results[0].ok and results[0].error and progress == results
+        assert (
+            len(results) == 1
+            and not results[0].ok
+            and results[0].error
+            and progress == results
+        )
 
 
-@pytest.mark.parametrize("names", [("CaseInput.ufo", "caseinput.ufo"), ("Café.ufo", "Cafe\u0301.ufo")], ids=["case", "unicode"])
+@pytest.mark.parametrize(
+    "names",
+    [("CaseInput.ufo", "caseinput.ufo"), ("Café.ufo", "Cafe\u0301.ufo")],
+    ids=["case", "unicode"],
+)
 @pytest.mark.parametrize("reverse", [False, True], ids=["later-input", "reversed"])
-def test_run_when_existing_ancestor_is_filesystem_alias_then_refuses_without_advance(owned, names, reverse, record_property):
+def test_run_when_existing_ancestor_is_filesystem_alias_then_refuses_without_advance(
+    owned, names, reverse, record_property
+):
     import shutil
 
     base, a, b, _, _ = owned
@@ -229,7 +321,10 @@ def test_run_when_existing_ancestor_is_filesystem_alias_then_refuses_without_adv
                 assert len(results) == 2 and all(result.ok for result in results)
                 assert progress == results
                 for source, target in jobs:
-                    with Font.open(source, lazy=False) as original, Font.open(target, lazy=False) as output:
+                    with (
+                        Font.open(source, lazy=False) as original,
+                        Font.open(target, lazy=False) as output,
+                    ):
                         assert original == output
         finally:
             if iterator is not None:
@@ -238,7 +333,10 @@ def test_run_when_existing_ancestor_is_filesystem_alias_then_refuses_without_adv
             if same:
                 assert not progress and not any(target.exists() for target in targets)
             assert [file_tree(path) for path in (a, actual)] == before
-            with Font.open(a, lazy=False) as after_first, Font.open(actual, lazy=False) as after_second:
+            with (
+                Font.open(a, lazy=False) as after_first,
+                Font.open(actual, lazy=False) as after_second,
+            ):
                 assert first == after_first and second == after_second
 
 

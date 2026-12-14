@@ -100,8 +100,11 @@ NATIVE_CAPABILITIES["groups.multiMembership"] = {
     "reason": "Changing mappings with multiple kerning memberships per side refuse before native writes",
 }
 for _field in (
-    "openTypeOS2Panose", "openTypeOS2WeightClass", "openTypeOS2WidthClass",
-    "postscriptStemSnapH", "postscriptStemSnapV",
+    "openTypeOS2Panose",
+    "openTypeOS2WeightClass",
+    "openTypeOS2WidthClass",
+    "postscriptStemSnapH",
+    "postscriptStemSnapV",
 ):
     STRUCTURED_ROUTES[_field]["bound"] = "key-master"
     NATIVE_CAPABILITIES["info." + _field] = {
