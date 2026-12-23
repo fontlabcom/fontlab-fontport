@@ -6,51 +6,63 @@ from typing import Any
 
 from .errors import UnsupportedCapability
 from .groups import PREFIXES, _text
-from .kerning import Pair, stage_kerning
+from .kerning import Pair, UnresolvedKerningPair, stage_kerning
 from .native_groups import read_groups
 
 
-def _read(package: Any, master: str | None = None) -> tuple[dict, dict]:
-    _, routes = read_groups(package)
+def _read(
+    package: Any, master: str | None = None
+) -> tuple[dict, dict, dict[tuple, UnresolvedKerningPair], dict]:
+    pairs = package.kerning() if master is None else package.kerning(master)
+    _, routes = read_groups(package, kerning=pairs)
     names = {
         (side, native): name
         for name, (kind, native) in routes.items()
         for side, prefix in enumerate(PREFIXES)
         if kind == "kerning" and name.startswith(prefix)
     }
-    values, keys = {}, {}
-    pairs = package.kerning() if master is None else package.kerning(master)
+    values, keys, unresolved = {}, {}, {}
     for native, value in pairs.items():
         pair = []
         key = []
         for side, obj in enumerate((native.left, native.right)):
+            key.append((obj.id, obj.mode))
             if obj.mode == "glyphMode":
-                name = obj.id
+                pair.append(obj.id)
             elif obj.mode == "groupMode":
-                if (side, obj.id) not in names:
-                    raise UnsupportedCapability(
-                        "kerning.nativeMapping",
-                        f"Unmapped native kerning group: {obj.id}",
-                    )
-                name = names[side, obj.id]
+                if (side, obj.id) in names:
+                    pair.append(names[side, obj.id])
             else:
                 raise UnsupportedCapability(
                     "kerning.nativeMapping",
                     f"Unsupported native kerning mode: {obj.mode}",
                 )
-            pair.append(name)
-            key.append((obj.id, obj.mode))
-        pair = tuple(pair)
-        values[pair], keys[pair] = value, tuple(key)
-    return stage_kerning(values), keys
+        if len(pair) == 2:
+            pair = tuple(pair)
+            values[pair], keys[pair] = value, tuple(key)
+        else:
+            unresolved[tuple(key)] = UnresolvedKerningPair(
+                native.left.id,
+                native.right.id,
+                master or getattr(package, "master", None),
+                value,
+            )
+    return stage_kerning(values), keys, unresolved, routes
 
 
 def read_kerning(package: Any, master: str | None = None) -> dict[Pair, int | float]:
-    """Read explicit presence from items(), preserving zero and fractions.
+    """Read resolved explicit pairs from items(), preserving zero and fractions.
 
     ``master`` selects ``flPackage.kerning(master)``; None is the current master.
     """
     return _read(package, master)[0]
+
+
+def read_unresolved_kerning(
+    package: Any, master: str | None = None
+) -> tuple[UnresolvedKerningPair, ...]:
+    """Return pairs omitted from read_kerning, with both raw native IDs."""
+    return tuple(_read(package, master)[2].values())
 
 
 def target_master(package: Any) -> str | None:
@@ -69,18 +81,32 @@ def _refuse_fraction(master: Any, pair: Pair, value: float) -> None:
     )
 
 
+def _check_history_value(master: str | None, pair: Pair, value: float) -> None:
+    """History covers even the pairs we cannot address through UFO keys."""
+    if type(value) not in (int, float) or not -(2**31) <= value <= 2**31 - 1:
+        raise UnsupportedCapability(
+            "kerning.nativeMapping",
+            f"Kerning on {master or 'current master'}: {pair[0]} {pair[1]} = {value!r} "
+            "needs a finite signed 32-bit value",
+        )
+    if value != int(value):
+        _refuse_fraction(master, pair, value)
+
+
 def _check_other_masters(package: Any, target: str | None) -> None:
     """Native history rounds every master's fractions, so refuse any of them."""
     for name in getattr(package, "masters", ()):
         if name == target:
             continue
         try:
-            values = _read(package, name)[0]
+            values, _, unresolved, _ = _read(package, name)
         except (TypeError, ValueError) as error:
             raise UnsupportedCapability(
                 "kerning.fractionalHistory",
                 f"Kerning on {name}: {error}; no changes applied.",
             ) from error
+        for left, right, _, value in unresolved.values():
+            _check_history_value(name, (left, right), value)
         for pair, value in values.items():
             if value != int(value):
                 _refuse_fraction(name, pair, value)
@@ -111,7 +137,7 @@ def _native_pair(package: Any, pair: Pair, routes: dict) -> tuple:
 
 
 def write_kerning(package: Any, values: Mapping, undo_name: str) -> None:
-    """Replace explicit pairs after complete preflight, with first Undo/Redo.
+    """Replace resolved explicit pairs after preflight, with first Undo/Redo.
 
     Native setters and history round fractions, so edits requiring fractional
     history are refused before mutation. Zero entries are seeded nonzero then
@@ -122,21 +148,26 @@ def write_kerning(package: Any, values: Mapping, undo_name: str) -> None:
         raise ValueError("Undo name must not be blank")
     staged = stage_kerning(values)
     target = target_master(package)
-    current, existing = _read(package, target)
-    _, routes = read_groups(package)
+    current, existing, unresolved, routes = _read(package, target)
     desired = {pair: _native_pair(package, pair, routes) for pair in staged}
     _check_other_masters(package, target)
     if staged == current:
         return
     master = target or getattr(package, "master", None)
+    for left, right, _, value in unresolved.values():
+        _check_history_value(master, (left, right), value)
     for pair, value in (*current.items(), *staged.items()):
-        if value != int(value):
-            _refuse_fraction(master, pair, value)
-        if not -(2**31) <= value <= 2**31 - 1:
-            raise UnsupportedCapability(
-                "kerning.nativeMapping",
-                "Native kerning history needs signed 32-bit values",
-            )
+        _check_history_value(master, pair, value)
+    new_zeros = [
+        pair for pair, value in staged.items() if value == 0 and current.get(pair) != 0
+    ]
+    if new_zeros and unresolved:
+        names = ", ".join(f"{p.left} {p.right}" for p in unresolved.values())
+        raise UnsupportedCapability(
+            "kerning.nativeMapping",
+            f"Setting zero would scale unresolved pairs on {master or 'current master'}: "
+            f"{names}. No changes applied.",
+        )
     import fontlab
 
     native = package.kerning() if target is None else package.kerning(target)
@@ -145,9 +176,6 @@ def write_kerning(package: Any, values: Mapping, undo_name: str) -> None:
     fontlab.flItems.notifyChangesApplied(undo_name, history)
     for pair in current.keys() - staged.keys():
         native.remove(existing[pair])
-    new_zeros = [
-        pair for pair, value in staged.items() if value == 0 and current.get(pair) != 0
-    ]
     for pair in new_zeros:
         native.set(desired[pair], 1)
     if new_zeros:
@@ -157,5 +185,6 @@ def write_kerning(package: Any, values: Mapping, undo_name: str) -> None:
             native.set(desired[pair], value)
     native.scale(1.0)
     fontlab.flItems.notifyChangesApplied(undo_name, history)
-    if read_kerning(package, target) != staged:
+    applied, _, remaining, _ = _read(package, target)
+    if applied != staged or remaining != unresolved:
         raise RuntimeError("Native kerning readback differs from the applied pairs")

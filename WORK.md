@@ -2,6 +2,16 @@
 this_file: WORK.md
 ---
 
+## 2026-12-23 — Issue 280 T22 kerning
+
+The regression tests first reproduced the missing-group refusal and a separate case where the current master's groups masked a missing default-master group. Reads and write preflight now use the selected master's own groups. The public report is `font.kerning.unresolved(master=None)`. The lower-level `read_unresolved_kerning(package, master=None)` follows the current master when called without a name.
+
+Replaying the supplied VFJ data through native fakes returned 17,796 pairs and reported 14 omissions across nine masters. One edit changed exactly one raw value. A saved and reopened UFO contained only resolved pairs. No FontLab session, native history or VFJ save was tested.
+
+The other aggregate refusals remain in place. `read_groups` rejects reserved names, unknown class modes and ambiguous mappings. `blocks_from_info` rejects malformed or misordered feature records. `Designspace.from_native` validates axes and locations as one model. Glyph lib readers in `transfer.py` require every plist entry to decode.
+
+The sandbox blocked editable builds in sibling checkouts. In a temporary copy with those siblings and the workspace GetGo corpus, `./test.sh` went from 5,151 to 5,158 passed with one skip. The optional compiler test passed separately with ufo2ft. Changed modules reached 85–100% coverage. Ruff, the strict documentation build and all 37 documentation tests passed.
+
 ## 2026-12-23 — Issue 280 cleanup
 
 Removed the old workbench delivery checklist and generic branch audit. The recipe tests and installed checks remain open. The native driver tests, coverage tool and source distribution still use Issue 105 evidence.

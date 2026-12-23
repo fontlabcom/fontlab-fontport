@@ -24,7 +24,7 @@ def check_persistence(package: Any) -> None:
         )
 
 
-def read_groups(package: Any) -> tuple[dict, dict]:
+def read_groups(package: Any, *, kerning: Any = None) -> tuple[dict, dict]:
     """Return fresh UFO values and their concrete native storage routes."""
     values, routes = {}, {}
     for name, group in package.fgPackage.groups.items():
@@ -35,7 +35,9 @@ def read_groups(package: Any) -> tuple[dict, dict]:
                     f"Feature class uses a reserved kerning name: {name}",
                 )
             values[name], routes[name] = tuple(group), ("feature", name)
-    for name, (members, mode) in package.kerning().groups.items():
+    if kerning is None:
+        kerning = package.kerning()
+    for name, (members, mode) in kerning.groups.items():
         if mode not in MODES:
             raise UnsupportedCapability(
                 "groups.nativeMapping",

@@ -13,7 +13,7 @@ from __future__ import annotations
 import copy
 import math
 from collections.abc import Mapping
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from fontTools.misc.transform import Transform
 from fontTools.pens.recordingPen import RecordingPointPen
@@ -32,6 +32,9 @@ from .info import (
 from .paths import absolute_path
 from .pens import _draw_contour
 from .transfer import _check_source, _lib_copy, write_glyph
+
+if TYPE_CHECKING:
+    from .kerning import UnresolvedKerningPair
 
 
 def _edit_guards() -> Any:
@@ -828,6 +831,19 @@ class NativeFontBackend:
 
         package = self._package()
         return read_kerning(package, name) if name in package.masters else None
+
+    def get_unresolved_kerning(
+        self, master: str | None = None
+    ) -> tuple[UnresolvedKerningPair, ...]:
+        """Use the same default master as get_kerning unless one is specified."""
+        from .native_kerning import read_unresolved_kerning, target_master
+
+        package = self._package()
+        if master is None:
+            master = target_master(package)
+        elif master not in package.masters:
+            raise KeyError(master)
+        return read_unresolved_kerning(package, master)
 
     def set_kerning(
         self,

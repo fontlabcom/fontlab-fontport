@@ -68,7 +68,14 @@ write_supported=False, rather than advertising the nonpersistent setter.
 
 ## Named native limits and lib keys
 
-Dangling native kerning glyph/group references refuse kerning.danglingNames;
+Native kerning reads omit pairs with an unmapped group on either side.
+`font.kerning.unresolved()` lists them for the default master. Editing or
+clearing the visible pairs leaves the omitted pairs in place. Setting a new
+explicit zero requires scaling every pair on the target master, so Fontport
+refuses that operation before changing anything and names the affected pairs.
+Fractional history checks still include omitted pairs on every master.
+
+Writing a dangling glyph or group reference raises `kerning.danglingNames`.
 MCP's own group creation resolves actual flGlyph objects before its command
 (common/mcp/mcptools_metrics_kerning.cpp:709–715). Plain feature classes retain
 their existing mapping policy. No phantom glyphs are created.

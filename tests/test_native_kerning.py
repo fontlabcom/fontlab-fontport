@@ -1,11 +1,23 @@
 # this_file: tests/test_native_kerning.py
 """Native pair routing and complete validation before history or mutation."""
 
+import sys
 from types import SimpleNamespace
 
 import pytest
+from ufoLib2 import Font
 
-from fontlab_fontport.native_kerning import read_kerning, target_master, write_kerning
+from fontlab_fontport.host import NativeFontBackend
+from fontlab_fontport.interchange import ExportSession
+from fontlab_fontport.live import RFont
+from fontlab_fontport.memory import UFOBackend
+from fontlab_fontport.native_groups import read_groups, write_groups
+from fontlab_fontport.native_kerning import (
+    read_kerning,
+    read_unresolved_kerning,
+    target_master,
+    write_kerning,
+)
 
 
 class NativePairs:
@@ -53,7 +65,7 @@ def native(monkeypatch):
         kerningContainer=lambda: "kerning",
     )
     monkeypatch.setitem(
-        __import__("sys").modules,
+        sys.modules,
         "fontlab",
         SimpleNamespace(
             flItems=SimpleNamespace(
@@ -152,11 +164,85 @@ def test_native_unsupported_pair_mode_is_never_guessed_as_a_glyph(native):
         read_kerning(p)
 
 
-def test_native_unknown_group_in_existing_pair_is_an_explicit_refusal(native):
+MISSING_RIGHT = (("lslash", "glyphMode"), ("R_lslash", "groupMode"))
+
+
+def test_native_read_edit_write_preserves_unmapped_pair(native):
     p, kern, _ = native
-    kern.pairs = {(("Missing", "groupMode"), ("V", "glyphMode")): 2}
-    with pytest.raises(NotImplementedError, match="group"):
-        read_kerning(p)
+    p.master = "Medium"
+    kern.pairs[MISSING_RIGHT] = 56
+    kern.pairs[(("A", "glyphMode"), ("V", "glyphMode"))] = 0
+    pairs = read_kerning(p)
+    good = ("public.kern1.Left", "public.kern2.Right")
+    assert pairs == {good: -82, ("A", "V"): 0}
+    assert read_unresolved_kerning(p) == (("lslash", "R_lslash", "Medium", 56),)
+    pairs[good] = -90
+    write_kerning(p, pairs, "Edit resolved pair")
+    assert read_kerning(p) == pairs
+    assert kern.pairs[MISSING_RIGHT] == 56
+    assert all(key != MISSING_RIGHT for key, _ in kern.writes)
+    write_kerning(p, {}, "Clear resolved pairs")
+    assert kern.pairs == {MISSING_RIGHT: 56}
+
+
+def test_native_new_zero_refuses_before_scaling_unmapped_pairs(native):
+    p, kern, events = native
+    kern.pairs[MISSING_RIGHT] = 56
+    kern.pairs[(("L_h", "groupMode"), ("V", "glyphMode"))] = -2
+    before = dict(kern.pairs)
+    with pytest.raises(NotImplementedError) as caught:
+        write_kerning(p, {("A", "V"): 0}, "Would scale everything")
+    assert "lslash R_lslash" in str(caught.value) and "L_h V" in str(caught.value)
+    assert kern.pairs == before and not events and not kern.writes
+
+
+def test_native_replacing_unrelated_kerning_class_preserves_unmapped_pair(
+    native, monkeypatch
+):
+    p, kern, _ = native
+    kern.pairs[MISSING_RIGHT] = 56
+    before = dict(kern.pairs)
+
+    class Groups(dict):
+        def asDict(self):
+            return dict(self)
+
+    def delete_group(name, *, deleteDependentKerningPairs):
+        assert not deleteDependentKerningPairs
+        del kern.groups[name]
+
+    def add_group(name, members, *, kernMode):
+        kern.groups[name] = (members, kernMode)
+        return True
+
+    p.fgPackage.groups = Groups()
+    kern.groups = Groups(kern.groups)
+    kern.keys = lambda: [pair for pair, _ in kern.items()]
+    kern.deleteGroup, kern.addGroup = delete_group, add_group
+    gate = SimpleNamespace(fgGroup=lambda name, *_: SimpleNamespace(name=name))
+    monkeypatch.setitem(sys.modules, "fontgate", gate)
+    monkeypatch.setitem(sys.modules, "fontpr", SimpleNamespace())
+    kern.groups["Old"] = (["V"], "KernLeft")
+    groups, _ = read_groups(p)
+    groups["public.kern1.New"] = groups.pop("public.kern1.Old")
+    write_groups(p, groups, "Rename unrelated class")
+    assert read_groups(p)[0] == groups
+    assert kern.pairs == before and not kern.writes
+
+
+def test_ufo_export_omits_only_unmapped_pairs(native, tmp_path):
+    p, kern, _ = native
+    kern.pairs[MISSING_RIGHT] = 56
+    source = NativeFontBackend.__new__(NativeFontBackend)
+    source._package = lambda: p
+    backend = UFOBackend(Font())
+    backend.get_groups = source.get_groups
+    backend.get_kerning = source.get_kerning
+    session = ExportSession(backend)
+    list(session.steps())
+    reopened = Font.open(session.save(tmp_path / "Pairs.ufo"))
+    assert dict(reopened.kerning) == {("public.kern1.Left", "public.kern2.Right"): -82}
+    assert kern.pairs[MISSING_RIGHT] == 56 and not kern.writes
 
 
 def test_native_ignored_setter_cannot_report_success(native):
@@ -220,6 +306,25 @@ def test_native_read_when_current_master_is_not_default_then_reads_default(maste
     assert set(read_kerning(p, target_master(p)).values()) == {5}
 
 
+def test_native_clear_uses_target_groups_even_when_current_master_resolves_pair(
+    masters,
+):
+    p, per, _, events = masters
+    per["Bold"].groups["R_lslash"] = (["V"], "KernRight")
+    for kern in per.values():
+        kern.pairs[MISSING_RIGHT] = 56
+    p.findName = lambda name: SimpleNamespace(isNull=False)
+    pair = ("lslash", "public.kern2.R_lslash")
+    assert read_kerning(p, "Bold")[pair] == 56
+    assert pair not in read_kerning(p, "Light")
+    with pytest.raises(NotImplementedError, match="R_lslash"):
+        write_kerning(p, {pair: 10}, "Invalid on Light")
+    assert not events
+    write_kerning(p, {}, "Clear Light")
+    assert per["Light"].pairs == {MISSING_RIGHT: 56}
+    assert not per["Bold"].writes
+
+
 def test_native_fraction_on_non_target_master_when_writing_then_refused_naming_it(
     masters,
 ):
@@ -259,11 +364,45 @@ def test_native_unchanged_staged_when_other_master_fractional_then_still_refused
 def test_backend_get_kerning_when_current_master_is_not_default_then_reads_default(
     masters,
 ):
-    from fontlab_fontport.host import NativeFontBackend
-
     p, per, _calls, _ = masters
     per["Light"].pairs = {k: 5 for k in per["Light"].pairs}
     backend = NativeFontBackend.__new__(NativeFontBackend)
     backend._package = lambda: p
     assert set(backend.get_kerning().values()) == {5}, "default master's pairs"
     assert set(per["Bold"].pairs.values()) != {5}, "current master differs"
+
+
+def test_font_kerning_unresolved_reports_raw_names_for_selected_master(masters):
+    p, per, _, _ = masters
+    per["Light"].pairs[MISSING_RIGHT] = 56
+    per["Bold"].pairs[(("Missing", "groupMode"), ("V", "glyphMode"))] = 0
+    backend = NativeFontBackend.__new__(NativeFontBackend)
+    backend._package = lambda: p
+    font = RFont(backend)
+    assert dict(font.kerning.items()) == {
+        ("public.kern1.Left", "public.kern2.Right"): -82
+    }
+    (omitted,) = font.kerning.unresolved()
+    assert (omitted.left, omitted.right, omitted.master, omitted.value) == (
+        "lslash",
+        "R_lslash",
+        "Light",
+        56,
+    )
+    assert font.kerning.unresolved("Bold") == (("Missing", "V", "Bold", 0),)
+    with pytest.raises(KeyError):
+        font.kerning.unresolved("Unknown")
+    del per["Light"].pairs[MISSING_RIGHT]
+    assert font.kerning.unresolved() == ()
+
+
+@pytest.mark.parametrize("master", ["Light", "Bold"])
+def test_unresolved_fraction_still_blocks_native_history(masters, master):
+    p, per, _, events = masters
+    per[master].pairs[MISSING_RIGHT] = 30.5
+    with pytest.raises(
+        NotImplementedError, match=rf"{master}.*lslash.*R_lslash.*30\.5"
+    ):
+        write_kerning(p, {("A", "V"): -25}, "Unsafe history")
+    assert not events and not per["Light"].writes and not per["Bold"].writes
+    assert per[master].pairs[MISSING_RIGHT] == 30.5

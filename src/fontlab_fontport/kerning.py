@@ -3,7 +3,7 @@
 
 from collections.abc import ItemsView, Iterator, Mapping
 from math import isfinite
-from typing import Any
+from typing import Any, NamedTuple
 
 from fontParts.base import BaseKerning
 from fontParts.base.normalizers import normalizeKerningKey
@@ -13,6 +13,15 @@ from .lifetime import OwnedAccess
 
 Pair = tuple[str, str]
 MAX_VALUE = 2**53
+
+
+class UnresolvedKerningPair(NamedTuple):
+    """Native IDs and value for a pair with an unmapped kerning group."""
+
+    left: str
+    right: str
+    master: str | None
+    value: int | float
 
 
 def stage_kerning(values: Mapping[Pair, Any]) -> dict[Pair, int | float]:
@@ -48,6 +57,13 @@ class RKerning(OwnedAccess, BaseKerning):
     def _snapshot(self) -> dict[Pair, int | float]:
         self._owner._check()
         return self._owner._backend.get_kerning()
+
+    def unresolved(
+        self, master: str | None = None
+    ) -> tuple[UnresolvedKerningPair, ...]:
+        """Report omitted native pairs on the font's default or a named master."""
+        reader = getattr(self._owner._backend, "get_unresolved_kerning", None)
+        return reader(master) if reader else ()
 
     def _getItem(self, key: Pair) -> int | float:
         return self._snapshot()[key]
@@ -85,7 +101,7 @@ class RKerning(OwnedAccess, BaseKerning):
     def apply(
         self, values: Mapping[Pair, Any], *, undo_name: str = "FontParts kerning"
     ) -> None:
-        """Replace every explicit pair in one validated operation."""
+        """Replace the resolved explicit pairs in one validated operation."""
         current = self._snapshot()
         if not _text(undo_name).strip():
             raise ValueError("Undo name must not be blank")

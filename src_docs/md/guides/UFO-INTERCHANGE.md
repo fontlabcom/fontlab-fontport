@@ -11,6 +11,21 @@ the round10 native controller: it transfers one GLIF/metadata unit at a time and
 saves the assembled UFO externally. `.losses` records native exclusions and
 invalid native info values. The borrowed source is never edited or closed.
 
+If a pair refers to a group that Fontport cannot map on that side, the UFO
+omits that pair from `kerning.plist`. All resolved pairs keep their values,
+including explicit zeros. DesignSpace export applies the same rule to each
+master UFO. The original pairs remain in FontLab. Importing the UFO cannot
+recover them.
+
+To list omissions before export, call `font.kerning.unresolved()` for the
+default master or `font.kerning.unresolved("Bold")` for a named master.
+Each record gives the original native names and value.
+
+```python
+for pair in font.kerning.unresolved():
+    print(pair.master, pair.left, pair.right, pair.value)
+```
+
 `ImportSession(source, native=True).preflight_steps()` first detaches/checks
 one glyph per step, then metadata. Only after exhaustion can `.begin(factory)`
 allocate a new native backend and return `(font, steps)`. Advance once per RPC;
