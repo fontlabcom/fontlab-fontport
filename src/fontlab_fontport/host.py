@@ -225,8 +225,9 @@ class NativeFontBackend:
 
         The names come from FontGate layers. FontLab 9.2 never releases an object or
         string that ``flGlyph.layers`` and ``flLayer.name`` return, so reading them for
-        a whole font leaves some 30 MB behind each time. FontGate shows a layer that a
-        script adds after ``flGlyph.update()``, which ends every edit.
+        a whole font leaves some 30 MB behind each time. FontGate shows a
+        layer that a script adds, renames or removes after ``notifyChangesApplied`` or
+        ``flGlyph.update()``; every edit of Fontport and App ends with one of them.
         """
         package = self._package()
         names = dict.fromkeys(package.masters)

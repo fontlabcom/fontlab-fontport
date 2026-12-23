@@ -570,7 +570,7 @@ class RFont(AdapterIdentity, _Unsupported, BaseFont):
     def _get_base_layerOrder(self):
         # FontParts checks the names against ``layers``, and each layer then looks for
         # itself in the whole font: 48 scans for one preview. The names were just read.
-        return self._get_layerOrder()
+        return tuple(self._get_layerOrder())
 
     def _keys(self):
         return self.defaultLayer.keys()
