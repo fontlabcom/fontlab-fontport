@@ -66,7 +66,7 @@
       
     
     
-      <link rel="stylesheet" href="../stylesheets/local.css?v=ca82e07c27">
+      <link rel="stylesheet" href="../stylesheets/local.css?v=d00f12f749">
     
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -701,64 +701,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../guides/ROUND12-NATIVE/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    ROUND12-NATIVE
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../guides/ROUND13-NATIVE/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    ROUND13-NATIVE
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../guides/ROUND14-NATIVE/" class="md-nav__link">
         
   
@@ -915,9 +857,11 @@
 
 <h1 id="development-and-limits">Development and limits</h1>
 <h2 id="testing">Testing</h2>
-<p>Run from this checkout with uv, network access and reviewed App source beside it.
-uv needs arm64 Python 3.11 or permission to download it. Set <code>FONTLAB_SCRATCH</code> to a writable external-drive folder first; both packages install externally for isolated batch children.</p>
-<p><div class="highlight"><pre><span></span><code>:<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">FONTLAB_SCRATCH</span><span class="p">:?Set FONTLAB_SCRATCH to a writable external-drive folder</span><span class="si">}</span><span class="s2">"</span>
+<p>Run from this checkout with uv, network access and sibling App, Pens and Fly
+checkouts. uv needs arm64 Python 3.11 or permission to download it. Set
+<code>FONTLAB_SCRATCH</code> to a writable external-drive folder. The test environment
+installs App, Pens and Fontport so isolated batch children can import Fontport.</p>
+<div class="highlight"><pre><span></span><code>:<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">FONTLAB_SCRATCH</span><span class="p">:?Set FONTLAB_SCRATCH to a writable external-drive folder</span><span class="si">}</span><span class="s2">"</span>
 mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$FONTLAB_SCRATCH</span><span class="s2">/tmp"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">TMPDIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$FONTLAB_SCRATCH</span><span class="s2">/tmp"</span><span class="w"> </span>UV_CACHE_DIR
 <span class="nv">UV_CACHE_DIR</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="w"> </span><span class="s2">"</span><span class="nv">$TMPDIR</span><span class="s2">/fontport-cache.XXXXXX"</span><span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
@@ -935,7 +879,9 @@ fontport_check<span class="w"> </span>python<span class="w"> </span>-B<span clas
 fontport_check<span class="w"> </span>python<span class="w"> </span>-B<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-p<span class="w"> </span>no:cacheprovider<span class="w"> </span>-q<span class="w"> </span>-k<span class="w"> </span><span class="s1">'readme or docs_when_app_floor'</span>
 fontport_check<span class="w"> </span>ruff<span class="w"> </span>check<span class="w"> </span>--no-cache<span class="w"> </span>src<span class="w"> </span>tests
 </code></pre></div>
-Checks run the offline suite, docs and lint; optional compilation needs ufo2ft. The project launcher uses an outdated lock.</p>
+<p>These commands run offline tests and lint. Optional compilation needs
+<code>ufo2ft&gt;=3.9.1</code> in the test environment. <code>./test.sh</code> uses the sibling App
+checkout or <code>FONTLABAPP_DIR</code>, installs sibling Pens and uses sibling Fly source.</p>
 <p>Offline tests are not native proof. Native work needs installed artifacts,
 owned fixtures, import-origin checks and Apply/Undo/Redo/save/reopen comparisons
 in a dedicated FontLab session. Restart after each mutating suite; never use
@@ -943,7 +889,7 @@ borrowed user documents. Pass absolute paths and split work around the fixed
 five-second host deadline. Do not construct a QApplication or second event loop.
 The startup launcher is a file for host startup, not input to <code>run_python</code>.</p>
 <h2 id="complete-classification-and-native-boundary">Complete classification and native boundary</h2>
-<p>The <a href="../guides/FONTPARTS-COVERAGE/">FontParts ledger</a> retains all 1,797 upstream test IDs, both native classifications and their exact observed counts. The round guides retain dated build, fixture, history, Undo/Redo and saved/reopened qualifiers. The <a href="https://github.com/fontlabcom/fontlab-fontport/blob/bbe74e286b8281ae22b383cf42755d9d084c8aae/verification/issue-105/NATIVE-MANIFEST.json">native manifest</a> remains exact source-distribution provenance. This documentation build does not regenerate acceptance, execute native drivers or install into the owner environment. Private Pages configuration and publication remain owner-held.</p>
+<p>The <a href="../guides/FONTPARTS-COVERAGE/">FontParts ledger</a> retains all 1,797 upstream test IDs, both native classifications and their exact observed counts. The round guides retain dated build, fixture, history, Undo/Redo and saved/reopened qualifiers. The <a href="https://github.com/fontlabcom/fontlab-fontport/blob/bbe74e286b8281ae22b383cf42755d9d084c8aae/verification/issue-105/NATIVE-MANIFEST.json">native manifest</a> remains exact source-distribution provenance. This documentation build does not regenerate acceptance, execute native drivers or install into the owner environment.</p>
 
 
 

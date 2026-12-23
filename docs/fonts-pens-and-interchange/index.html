@@ -66,7 +66,7 @@
       
     
     
-      <link rel="stylesheet" href="../stylesheets/local.css?v=ca82e07c27">
+      <link rel="stylesheet" href="../stylesheets/local.css?v=d00f12f749">
     
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -734,64 +734,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../guides/ROUND12-NATIVE/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    ROUND12-NATIVE
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../guides/ROUND13-NATIVE/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    ROUND13-NATIVE
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../guides/ROUND14-NATIVE/" class="md-nav__link">
         
   
@@ -982,7 +924,10 @@
 <h1 id="fonts-pens-and-interchange">Fonts, pens and interchange</h1>
 <h2 id="detached-glyphs-and-pens">Detached glyphs and pens</h2>
 <p>Inside FontLab, use a native glyph and an owned destination:</p>
-<p>The examples require installed <code>fontlab-fly&gt;=1.3.0</code> and their canonical providers.</p>
+<p>The examples require installed <code>fontlab-fly&gt;=1.3.0</code> and their canonical providers.
+Install <a href="https://github.com/fontlabcom/fontlab-fly#install">Fly and its matching providers</a>
+in the same interpreter before running the Scripts or generated startup
+recipes.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">fly.fp.transfer</span><span class="w"> </span><span class="kn">import</span> <span class="n">to_fontparts</span><span class="p">,</span> <span class="n">to_ufo_glyph</span><span class="p">,</span> <span class="n">write_glyph</span>
 
 <span class="n">snapshot</span> <span class="o">=</span> <span class="n">to_fontparts</span><span class="p">(</span><span class="n">native_glyph</span><span class="p">)</span>  <span class="c1"># real fontshell.RGlyph</span>
@@ -1003,7 +948,8 @@ See <a href="../guides/UFO-INTERCHANGE/">UFO interchange</a> for the whole-font 
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">fly.fp.host</span><span class="w"> </span><span class="kn">import</span> <span class="n">NativeFontBackend</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fly.fp.live</span><span class="w"> </span><span class="kn">import</span> <span class="n">RFont</span>
 
-<span class="n">font</span> <span class="o">=</span> <span class="n">RFont</span><span class="p">(</span><span class="n">NativeFontBackend</span><span class="p">(</span><span class="n">font_id</span><span class="p">))</span>
+<span class="n">backend</span> <span class="o">=</span> <span class="n">NativeFontBackend</span><span class="p">(</span><span class="n">font_id</span><span class="p">)</span>
+<span class="n">font</span> <span class="o">=</span> <span class="n">RFont</span><span class="p">(</span><span class="n">backend</span><span class="p">)</span>
 <span class="n">font</span><span class="p">[</span><span class="s2">"A"</span><span class="p">]</span><span class="o">.</span><span class="n">width</span> <span class="o">=</span> <span class="mi">600</span>
 <span class="n">font</span><span class="o">.</span><span class="n">info</span><span class="o">.</span><span class="n">apply</span><span class="p">({</span><span class="s2">"familyName"</span><span class="p">:</span> <span class="s2">"My Family"</span><span class="p">,</span> <span class="s2">"ascender"</span><span class="p">:</span> <span class="mf">810.5</span><span class="p">},</span>
                 <span class="n">undo_name</span><span class="o">=</span><span class="s2">"Edit font information"</span><span class="p">)</span>
@@ -1011,6 +957,16 @@ See <a href="../guides/UFO-INTERCHANGE/">UFO interchange</a> for the whole-font 
 <span class="n">font</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>    <span class="c1"># detaches this borrowed binding</span>
 </code></pre></div>
 <p>Glyphs are real FontParts RGlyph objects backed by defcon notifications.
+The detached <code>UFOBackend</code> preserves image filenames, all six transformation
+values and color through checked edits, staged <code>edit_glyph</code> and backend writes. Image payloads
+stay in the existing UFO image set. Native image transfer still refuses images.
+Checked <code>glyph.image.data</code> reads and writes actual PNG bytes on <code>UFOBackend</code>;
+failed image transactions restore the target glyph and newly inserted resource.
+Shared image assets stay intact. Within <code>font.edit_glyph</code>, PNG bytes and actual
+image color/transform stay local until the final glyph commits. Clearing an image
+discards its pending bytes. Staged glyph/image handles expire on context exit;
+reacquire handles after exit or failed refresh. Native image storage and font-level
+resource collections remain separate open requirements.
 Refresh and <code>invalidate()</code> stale loaded child handles; reacquire them after a
 rejected edit because rollback can reconstruct the glyph. External same-name replacement needs refresh. <code>capabilities()</code> reports explicit backend limits.
 Native glyph/layer writes use App's canvas-history guard. In a Glyph window,
@@ -1038,7 +994,17 @@ the explicit destination in the Fontport handle.</p>
 <li><code>font.kerning</code> is BaseKerning with explicit and effective lookup. Zero differs
   from absence; removing an exception restores fallback. Native integer/zero
   Undo/Redo and VFJ checkpoints exist. Fractional values refuse because native
-  Redo rounds them; keys also have host name restrictions.</li>
+  Redo rounds them; keys also have host name restrictions.
+  Font-level groups and pairs use the default master. Select it to edit groups.
+  <code>font.kerning.unresolved()</code> lists pairs with an unmapped group. Pass a master
+  name to inspect its pairs. Each report includes the native names, value and
+  glyph or group mode on each side.
+  To delete pairs, use <code>del font.kerning[left, right]</code> or remove them from the
+  snapshot returned by <code>backend.get_kerning()</code> and pass it to
+  <code>font.kerning.apply(snapshot)</code>. A plain mapping cannot delete by omission.
+  Native writes preserve omitted pairs and refuse stale snapshots before writing.
+  A new explicit zero is refused when the target master has omitted pairs.
+  UFO and DesignSpace exports report the omitted pairs in their losses.</li>
 <li>Features use VFJ-canonical source: <code>font.features.get_blocks()</code> and
   <code>set_blocks({"prefix": text, "features": [(tag, code)]})</code>. Arbitrary changing
   whole-text replacement is unsupported. <code>FeatureEdit</code> stages text for compatible
@@ -1052,11 +1018,11 @@ the explicit destination in the Fontport handle.</p>
 </ul>
 <p>See <a href="../guides/NATIVE-BOUNDARIES/">native boundaries</a>, <a href="../guides/NATIVE-FEATURES/">feature source</a> and <a href="../guides/INTEGRATION/">integration</a>. Prior native receipts qualify their recorded build and fixture only.</p>
 <h2 id="feature-source-and-the-moved-editors">Feature source and the moved editors</h2>
-<p>Fontport has no UI (issue 201). FontLab editors now live in <code>fontlabapp.fontui</code>
-(App’s optional <code>fontport</code> extra); they call Fontport lazily, so install them with
-<code>pip install "fontlab-fontlabapp[fontport]"</code>. <code>fontlab_fontport.ui</code> is a tombstone
-for one release: old factory and module access raises <code>ImportError</code> naming the
-corresponding App home. The restored factories are:</p>
+<p>FontLab editors live in <code>fontlabapp.fontui</code> and use App’s optional <code>fontport</code>
+extra. Install that extra from a matching App checkout with Fontport and its
+dependencies available in the same interpreter. Access through the old
+<code>fontlab_fontport.ui</code> factory names or submodules raises <code>ImportError</code> with
+the new location.</p>
 <table>
 <thead>
 <tr>
@@ -1091,8 +1057,7 @@ corresponding App home. The restored factories are:</p>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><span class="c1"># old (removed): from fontlab_fontport.ui import font_info_editor</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">fly.ap.fontui</span><span class="w"> </span><span class="kn">import</span> <span class="n">font_info_editor</span>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">fly.ap.fontui</span><span class="w"> </span><span class="kn">import</span> <span class="n">font_info_editor</span>
 
 <span class="n">editor</span> <span class="o">=</span> <span class="n">font_info_editor</span><span class="p">(</span><span class="n">font</span><span class="p">)</span>
 <span class="n">editor</span><span class="o">.</span><span class="n">widget</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
@@ -1103,6 +1068,12 @@ corresponding App home. The restored factories are:</p>
 or set <code>FONTLABAPP_BATCH_PYTHON</code>; Start refuses when neither is set.
 The child uses <code>-I</code>, ignores PYTHONPATH, and receives only PATH, HOME, TMPDIR,
 USER, LOGNAME and locale variables. Install Fontport in that child environment.
+Batch destinations must be outside every resolved input UFO tree, including later
+inputs, symlink aliases, and case or Unicode spellings that the filesystem
+identifies as the same input. Distinct filesystem objects remain distinct.
+Existing targets are never overwritten. A destination
+folder above the inputs is allowed when the generated UFOs are distinct, absent
+siblings outside all input trees.
 <a href="https://github.com/fontlabcom/fontlab-fontlabapp/blob/a5a8732e4cdf2cd5a5bfb75f51f33708868cdec3/examples/font_transform.py">The App transform example</a> connects preview and batch.
 Affine transforms do not preserve stems or provide arbitrary interpolation.
 <code>fontlabapp.fontui.feature_blocks</code> owns the active-font helpers. The deprecated
@@ -1144,6 +1115,10 @@ compatibility in Glyport, and FontParts/UFO code in Fontport.</p>
 <td>Lib and feature source boundaries</td>
 </tr>
 <tr>
+<td><code>ufo_features</code></td>
+<td>Exact UFO feature source slices and checked structured staging</td>
+</tr>
+<tr>
 <td><code>interchange</code>, <code>export</code>, <code>paths</code>, <code>deploy</code></td>
 <td>UFO sessions, selected export, absolute paths and startup launcher</td>
 </tr>
@@ -1153,7 +1128,7 @@ compatibility in Glyport, and FontParts/UFO code in Fontport.</p>
 </tr>
 <tr>
 <td><code>designspace_io</code>, <code>native_import</code></td>
-<td><code>export_designspace(backend, "Font.designspace")</code>: axes, sources, instances and one UFO per master (per-master kerning; no rules or per-master groups); <code>import_designspace(path)</code> / <code>import_ufo_native(path)</code> open them through the native opener</td>
+<td><code>export_designspace(backend, destination)</code> writes axes, sources, instances and one UFO per master with its groups and kerning. It requires an absolute destination and reports losses such as rules. <code>import_designspace(path)</code> and <code>import_ufo_native(path)</code> open existing files through FontLab.</td>
 </tr>
 <tr>
 <td><code>ui/</code>, <code>feature_blocks</code></td>
@@ -1165,9 +1140,9 @@ compatibility in Glyport, and FontParts/UFO code in Fontport.</p>
 </tr>
 </tbody>
 </table>
-<p><code>tests/</code> holds offline regressions; <code>tests/native_drivers/</code> holds phased host probes (test harness, not shipped);
+<p><code>tests/</code> holds offline regressions; <code>tests/native_drivers/</code> holds phased host probes included in the source distribution.
 <code>examples/fontparts/</code> has 19 owned-font examples. <code>tools/fontparts-coverage.py</code> maintains <a href="../guides/FONTPARTS-COVERAGE/">the coverage report</a>.
-Current next steps are in <a href="https://github.com/fontlabcom/fontlab-fontport/blob/bbe74e286b8281ae22b383cf42755d9d084c8aae/PLAN.md">PLAN</a> and <a href="https://github.com/fontlabcom/fontlab-fontport/blob/bbe74e286b8281ae22b383cf42755d9d084c8aae/TODO.md">TODO</a>.</p>
+Current next steps are in <a href="https://github.com/fontlabcom/fontlab-fontport/blob/main/PLAN.md">PLAN</a> and <a href="https://github.com/fontlabcom/fontlab-fontport/blob/main/TODO.md">TODO</a>.</p>
 
 
 

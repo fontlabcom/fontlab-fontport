@@ -66,7 +66,7 @@
       
     
     
-      <link rel="stylesheet" href="../stylesheets/local.css?v=ca82e07c27">
+      <link rel="stylesheet" href="../stylesheets/local.css?v=d00f12f749">
     
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -305,24 +305,6 @@
         
       
       
-        <label class="md-nav__link md-nav__link--active" for="__toc">
-          
-  
-  
-  <span class="md-ellipsis" title="Installation">
-    
-  
-    Installation
-  
-
-    
-  </span>
-  
-  
-
-          <span class="md-nav__icon md-icon"></span>
-        </label>
-      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -339,38 +321,6 @@
   
 
       </a>
-      
-        
-
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
-  
-  
-  
-  
-    
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Installation
-    </label>
-    <ul class="md-nav__list" data-md-component="toc">
-      
-        <li class="md-nav__item">
-  <a href="#install" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Install
-      
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
       
     </li>
   
@@ -690,64 +640,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../guides/ROUND12-NATIVE/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    ROUND12-NATIVE
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../guides/ROUND13-NATIVE/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    ROUND13-NATIVE
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../guides/ROUND14-NATIVE/" class="md-nav__link">
         
   
@@ -856,25 +748,6 @@
     
   
   
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Installation
-    </label>
-    <ul class="md-nav__list" data-md-component="toc">
-      
-        <li class="md-nav__item">
-  <a href="#install" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Install
-      
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
 </nav>
                   </div>
                 </div>
@@ -892,17 +765,18 @@
 
 
 <h1 id="installation">Installation</h1>
-<h2 id="install">Install</h2>
-<p>FontLab supplies <code>fontlab</code>, <code>fontgate</code>, <code>fontpr</code> and PythonQt. It needs Python
-packages built for its own Python 3.11 arm64 runtime. The owner manages editable
+<p>Use FontLab 9.1 or later to edit live fonts. For standalone UFO work, install Fontport in Python 3.11 or later.</p>
+<p>FontLab supplies <code>fontlab</code>, <code>fontgate</code>, <code>fontpr</code> and PythonQt. Use packages
+built for FontLab’s Python 3.11 runtime and architecture. The owner manages editable
 installs into FontLab; do not run host install/uninstall commands yourself. Canonical editable sources may differ from this worktree.</p>
-<p>Fontport base installation needs no App. The optional <code>fontlab</code> extra requires
-<code>fontlab-fontlabapp&gt;=1.2.0</code> for native edit guards and the legacy feature forwarder.
-It does not establish registry availability, native acceptance or a release. <code>fontlab-fontlabapp</code> is not on a package
-index, so <code>pip install "fontlab-fontport[fontlab]"</code> cannot resolve it: install <code>fontlab-fontlabapp</code> from a checkout first. For
-development, <code>[tool.uv.sources]</code> resolves it from the sibling <code>../fontlab-fontlabapp</code> checkout, and <code>uv.lock</code> records
-that path source.
-See <a href="https://github.com/fontlabcom/fontlab-fontport/blob/bbe74e286b8281ae22b383cf42755d9d084c8aae/DEPENDENCIES.md">dependencies</a> for package roles and version policy.</p>
+<p>Standalone UFO and DesignSpace work uses the base package. Provide
+<code>fontlab-python-pens&gt;=1.0.0</code> from a matching source checkout or wheel when
+the package index cannot supply it. The optional <code>fontlab</code> extra requires
+<code>fontlab-fontlabapp&gt;=1.2.0</code> for native edit guards and the legacy feature
+forwarder. Provide App from a matching checkout or wheel as well.
+For development, <code>[tool.uv.sources]</code> and <code>uv.lock</code> select the sibling
+<code>../fontlab-python-pens</code> and <code>../fontlab-fontlabapp</code> checkouts.
+See <a href="https://github.com/fontlabcom/fontlab-fontport/blob/main/DEPENDENCIES.md">dependencies</a> for package roles and version policy.</p>
 
 
 

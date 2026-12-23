@@ -66,7 +66,7 @@
       
     
     
-      <link rel="stylesheet" href="../../stylesheets/local.css?v=ca82e07c27">
+      <link rel="stylesheet" href="../../stylesheets/local.css?v=d00f12f749">
     
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -629,10 +629,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#master-scope-and-unfinished-geometry-round-13" class="md-nav__link">
+  <a href="#master-scope-and-unfinished-geometry" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Master scope and unfinished geometry (Round 13)
+        Master scope and unfinished geometry
       
     </span>
   </a>
@@ -640,10 +640,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#round-14-history-and-explicit-master-scope" class="md-nav__link">
+  <a href="#history-and-explicit-master-scope" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Round-14 history and explicit master scope
+        History and explicit master scope
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#checking-native-readback" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checking native readback
       
     </span>
   </a>
@@ -704,64 +715,6 @@
     
   
     ROUND10-NATIVE
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../ROUND12-NATIVE/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    ROUND12-NATIVE
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../ROUND13-NATIVE/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    ROUND13-NATIVE
   
 
     
@@ -920,10 +873,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#master-scope-and-unfinished-geometry-round-13" class="md-nav__link">
+  <a href="#master-scope-and-unfinished-geometry" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Master scope and unfinished geometry (Round 13)
+        Master scope and unfinished geometry
       
     </span>
   </a>
@@ -931,10 +884,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#round-14-history-and-explicit-master-scope" class="md-nav__link">
+  <a href="#history-and-explicit-master-scope" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Round-14 history and explicit master scope
+        History and explicit master scope
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#checking-native-readback" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checking native readback
       
     </span>
   </a>
@@ -998,7 +962,7 @@ the guarded FontParts API. Do not keep/use native wrappers after closure.</p>
 </tr>
 <tr>
 <td>Legacy native group flags / VFJ</td>
-<td><code>require_persistence=True</code> is opt-in; the default False preserves v1.0.0 editing/save. Font-global groups not in FeaClassGroupMode cause changing group mappings and VFJ saves to refuse before writes/history. Ordinary feature/current-master groups remain editable. Explicit False opts into the old route. C4 creates an owned legacy-mode fixture, verifies group-write/save refusal and file absence, then removes it before structured setter checks. Original FontLab flag loss still needs an upstream issue</td>
+<td><code>require_persistence=True</code> is opt-in; the default False preserves v1.0.0 editing/save. Font-global groups not in FeaClassGroupMode cause changing group mappings and VFJ saves to refuse before writes/history. Select the default master for group edits. Explicit False opts into the old route. C4 creates an owned legacy-mode fixture, verifies group-write/save refusal and file absence, then removes it before structured setter checks. Original FontLab flag loss still needs an upstream issue</td>
 </tr>
 <tr>
 <td>Fractional native kerning</td>
@@ -1075,7 +1039,33 @@ verification and mocked checkpoints do not prove the new route natively.
 The catalogue marks the derived name-record getter as bound but write=None,
 write_supported=False, rather than advertising the nonpersistent setter.</p>
 <h2 id="named-native-limits-and-lib-keys">Named native limits and lib keys</h2>
-<p>Dangling native kerning glyph/group references refuse kerning.danglingNames;
+<p>FontLab resolves a pair against the groups in that master's own kerning
+table. In <code>Proteus/common/model/flpackage.cpp:14532–14535,18284–18287</code>,
+<code>kerning(name)</code> selects the named master's table and an omitted name uses
+the current key master. In <code>FontGate/opentype/layout_kerning.cpp:900–936</code>,
+lookup checks that table's <code>glyphGroupsData</code>. Shared-class mode copies
+groups from the source master, normally the default, into the other tables
+(<code>Proteus/common/model/flpackage.cpp:18239–18281</code>).</p>
+<p>Fontport reads <code>font.groups</code>, <code>font.kerning</code> and <code>font.kerning.unresolved()</code>
+from the default master. Select that master before editing groups because
+the native group editor acts on the current master. The lower-level
+<code>read_kerning(package)</code> and <code>read_unresolved_kerning(package)</code> follow
+FontLab's current master unless you pass a master name.</p>
+<p>For a native batch, edit the dictionary returned by <code>backend.get_kerning()</code>
+and pass it back to <code>backend.set_kerning()</code>. It remembers which pairs you
+read. If a pair appears or becomes resolvable before the write, Fontport
+names the conflict and refuses the stale edit. A plain dictionary cannot
+authorize a deletion by omission. Use <code>del font.kerning[left, right]</code> or
+<code>font.kerning.clear()</code> for an explicit deletion.</p>
+<p>Native kerning reads omit pairs with an unmapped group on either side.
+<code>font.kerning.unresolved()</code> lists them for the default master. Editing or
+clearing the visible pairs leaves the omitted pairs in place. Setting a new
+explicit zero requires scaling every pair on the target master, so Fontport
+refuses that operation before changing anything and names the affected pairs.
+Fractional history checks still include omitted pairs on every master.
+<code>scaleBy()</code>, <code>asDict()</code> and <code>target.kerning.update(source.kerning)</code> issue
+a <code>RuntimeWarning</code> listing any source pairs they skip.</p>
+<p>Writing a dangling glyph or group reference raises <code>kerning.danglingNames</code>.
 MCP's own group creation resolves actual flGlyph objects before its command
 (common/mcp/mcptools_metrics_kerning.cpp:709–715). Plain feature classes retain
 their existing mapping policy. No phantom glyphs are created.
@@ -1087,7 +1077,7 @@ key com.fontlab.kerningClassesInMainMaster is hidden from public font.lib keys,
 kept unchanged through edits/clear, and cannot be assigned through that view
 (lib.reservedKey). Other foreign lib entries remain visible and keep the
 existing unchanged-leaf preservation contract.</p>
-<h2 id="master-scope-and-unfinished-geometry-round-13">Master scope and unfinished geometry (Round 13)</h2>
+<h2 id="master-scope-and-unfinished-geometry">Master scope and unfinished geometry</h2>
 <p>Panose, OS/2 weight and OS/2 width writes affect the <strong>key master only</strong>, not
 every master. Their package properties delegate to keyPackageMaster (source
 locations in the table above); batch callers must not infer all-master edits.</p>
@@ -1099,7 +1089,7 @@ editing state. Complete or remove provisional contours before invalidating.</p>
 <p>Non-integral UPM refuses <code>info.unitsPerEm.fractional</code> before writes. Integral
 floats and integer subclasses used by UFO OS/2 weight/width exports are accepted;
 bools are not numeric metrics.</p>
-<h2 id="round-14-history-and-explicit-master-scope">Round-14 history and explicit master scope</h2>
+<h2 id="history-and-explicit-master-scope">History and explicit master scope</h2>
 <p><code>glyph.exactSingleUndo</code> is false: pre/post notifications add a no-op checkpoint
 in addition to the restoring edit. Working shapes are cloned after the baseline
 notification to keep stored geometry untouched. The first Undo must restore
@@ -1113,6 +1103,22 @@ write argument is advertised. Invalid per-side native class membership refuses
 Raw receipts retain it; nested lib values with that name remain significant.
 Glyph creation history is counted on the package, subsequent glyph edits on
 the glyph graph. Undo/Redo/reopen payload and geometry comparisons remain gates.</p>
+<h2 id="checking-native-readback">Checking native readback</h2>
+<p>Use the <a href="../ROUND10-NATIVE/">native driver commands</a> with Medio for stored
+hints and <code>--fixture</code> pointing to an absolute path to <code>apache/hint/hint.vfj</code>
+for TrueType hints. Check that editing hinted outlines refuses <code>glyph.geometry</code>
+without changing data or history. After clearing a contour or transforming a
+component, compare the glyph, layers, shapes and shape data through Undo,
+Redo and VFJ reopen. Count distinct history rows across these objects.</p>
+<p>The driver ignores a layer's active selection and treats only a bare
+<code>{"elementData": {}}</code> as absent geometry. Decorated empty shapes and other
+metadata still count. It retains raw payloads and tolerates coordinate drift
+of up to <code>0.001</code> on readback. Compare native bounding boxes with control
+bounds and report curve extrema separately. For flattened outlines, compare
+the rounded result with the stored points.</p>
+<p>The interchange driver transfers large replies in 8 KiB chunks and checks
+length and digest before using them. Repeat interchange with the Georgian
+fixture and pen and glyph checks with the variable Plum fixture.</p>
 
 
 

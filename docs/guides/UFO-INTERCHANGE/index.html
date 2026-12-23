@@ -64,7 +64,7 @@
       
     
     
-      <link rel="stylesheet" href="../../stylesheets/local.css?v=ca82e07c27">
+      <link rel="stylesheet" href="../../stylesheets/local.css?v=d00f12f749">
     
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -631,64 +631,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../ROUND12-NATIVE/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    ROUND12-NATIVE
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../ROUND13-NATIVE/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    ROUND13-NATIVE
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../ROUND14-NATIVE/" class="md-nav__link">
         
   
@@ -898,6 +840,21 @@ before <code>save(absolute_ufo_path)</code>, which refuses overwrite. Inside Fon
 the round10 native controller: it transfers one GLIF/metadata unit at a time and
 saves the assembled UFO externally. <code>.losses</code> records native exclusions and
 invalid native info values. The borrowed source is never edited or closed.</p>
+<p>If a pair refers to a group that Fontport cannot map on that side, the UFO
+omits that pair from <code>kerning.plist</code>. All resolved pairs keep their values,
+including explicit zeros. A single UFO uses the default master's groups
+and pairs. DesignSpace export gives each native master UFO its own groups
+and pairs. <code>ExportSession.losses</code> and the losses returned by
+<code>export_designspace()</code> identify omitted pairs by master, names, modes and
+value. The original pairs remain in FontLab. Importing the UFO cannot
+recover them.</p>
+<p>To list omissions before export, call <code>font.kerning.unresolved()</code> for the
+default master or <code>font.kerning.unresolved("Bold")</code> for a named master.
+The two modes distinguish <code>glyphMode</code> from <code>groupMode</code> even if both sides
+have the same name.</p>
+<div class="highlight"><pre><span></span><code><span class="k">for</span> <span class="n">pair</span> <span class="ow">in</span> <span class="n">font</span><span class="o">.</span><span class="n">kerning</span><span class="o">.</span><span class="n">unresolved</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">pair</span><span class="o">.</span><span class="n">master</span><span class="p">,</span> <span class="n">pair</span><span class="o">.</span><span class="n">left</span><span class="p">,</span> <span class="n">pair</span><span class="o">.</span><span class="n">left_mode</span><span class="p">,</span> <span class="n">pair</span><span class="o">.</span><span class="n">right</span><span class="p">,</span> <span class="n">pair</span><span class="o">.</span><span class="n">right_mode</span><span class="p">,</span> <span class="n">pair</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>
+</code></pre></div>
 <p><code>ImportSession(source, native=True).preflight_steps()</code> first detaches/checks
 one glyph per step, then metadata. Only after exhaustion can <code>.begin(factory)</code>
 allocate a new native backend and return <code>(font, steps)</code>. Advance once per RPC;
@@ -962,7 +919,7 @@ are not a native transaction; the owned partially constructed font is discarded.
 <tr>
 <td>Kerning, explicit zeros, groups</td>
 <td>Preserved</td>
-<td>Current-key-master mapping only; other masters' pairs/classes, key glyphs and legacy flags are not represented. Fractions and divergent native both-sided memberships refuse writes</td>
+<td>Default master for a single UFO, other masters' pairs/classes, key glyphs and legacy flags are not represented. Fractions and divergent native both-sided memberships refuse writes</td>
 </tr>
 <tr>
 <td>Features</td>
@@ -997,7 +954,7 @@ are not a native transaction; the owned partially constructed font is discarded.
 <tr>
 <td>Axes, mappings, instances, interpolation state</td>
 <td>Not a UFO-font field</td>
-<td><code>designspace_io.export_designspace</code> (issue 201) writes a <code>.designspace</code> and one UFO per master from the native layers and <code>Designspace.from_native</code>. Kerning is read per master (<code>flPackage.kerning(master)</code>) and written to each master UFO; rules, labels, per-master groups/info/features and brace layers are not read (<code>designspace_io.LOSSES</code>). Import: <code>native_import.import_designspace</code> (below)</td>
+<td><code>designspace_io.export_designspace</code> (issue 201) writes a <code>.designspace</code> and one UFO per master from the native layers and <code>Designspace.from_native</code>. Each master UFO uses its own kerning and groups. Rules, labels, per-master info/features and brace layers are not read (<code>designspace_io.LOSSES</code>). Import: <code>native_import.import_designspace</code> (below)</td>
 </tr>
 <tr>
 <td>Hints/TT programs, masks, native metrics links, zones, shape sharing/styles/builders, audit/UI/selection/history/export state</td>
