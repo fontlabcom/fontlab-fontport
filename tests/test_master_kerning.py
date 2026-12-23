@@ -149,6 +149,19 @@ def test_session_omits_dangling_pairs_when_only_shared_groups_are_available():
     assert any("Bold" in line and "Absent" in line for line in session.losses)
 
 
+def test_session_when_default_master_pair_omitted_then_listed_once():
+    pairs = {("A", "A"): -10, ("A", "public.kern2.Absent"): -5}
+    backend = MasterBackend(two_master_font())
+    backend.get_kerning = lambda: dict(pairs)
+    default = backend.default_layer()
+    backend.get_master_kerning = lambda name: dict(pairs) if name == default else None
+    session = ExportSession(backend)
+    list(session.steps())
+    losses = [line for line in session.losses if "Absent" in line]
+    assert len(losses) == 1 and default in losses[0], losses
+    assert session.master_kerning[default] == {("A", "A"): -10}
+
+
 def test_export_when_masters_differ_then_each_ufo_has_its_own_kerning(tmp_path):
     package = SimpleNamespace(
         axes=[

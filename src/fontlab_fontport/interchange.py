@@ -69,10 +69,12 @@ class ExportSession:
                 self.losses.append(loss)
         values = dict(pairs)
         for pair in _dangling_pairs(values, groups):
-            self.losses.append(
+            loss = (
                 f"Kerning on {master or self.font.layers.defaultLayer.name}: "
                 f"omitted {pair} = {values.pop(pair)} (unexported group)"
             )
+            if loss not in self.losses:
+                self.losses.append(loss)
         return values
 
     def steps(self):
