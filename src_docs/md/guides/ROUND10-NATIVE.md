@@ -4,7 +4,7 @@ this_file: src_docs/md/guides/ROUND10-NATIVE.md
 
 # Round 10 handoff to C4
 
-Current corrections and re-run observations: [Round 12](ROUND12-NATIVE.md).
+See [native limits and readback checks](NATIVE-BOUNDARIES.md) for current comparison rules.
 
 This implementation was developed without FontLab or Remopy. Native timings,
 payloads, exact Undo rows and VFJ persistence are **not verified** here. Keep
@@ -114,10 +114,8 @@ are read as stored; this does not repair already-corrupted names.
 
 Run upstream twice in separate fresh sessions: the command above records orphan
 fixtures; `sh tests/native_drivers/run-round10.sh --suite upstream --native-attached`
-records owned attached fixtures. The ledger keeps both native columns pending
-until C4 runs them. Each run resets fixture attribution per test, caches the ID
-map once and warms fontParts.test in a separate call. Parent assertion failures
-in attached mode stay unclassified; bare NotImplementedError is never a capability.
+records owned attached fixtures. The [coverage ledger](FONTPARTS-COVERAGE.md) records both native columns. Each run resets fixture attribution per test, caches the ID
+map once and warms fontParts.test in a separate call. Only the 72 listed parent tests are excluded in attached mode; bare NotImplementedError is never a capability.
 
 The glyph suite scans one glyph per call for hints. Choose a hinted GetGo fixture
 with --fixture; missing hints are an explicit failed prerequisite, not proof.

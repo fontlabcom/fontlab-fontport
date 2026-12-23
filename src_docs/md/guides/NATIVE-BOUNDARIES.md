@@ -82,7 +82,7 @@ kept unchanged through edits/clear, and cannot be assigned through that view
 (lib.reservedKey). Other foreign lib entries remain visible and keep the
 existing unchanged-leaf preservation contract.
 
-## Master scope and unfinished geometry (Round 13)
+## Master scope and unfinished geometry
 
 Panose, OS/2 weight and OS/2 width writes affect the **key master only**, not
 every master. Their package properties delegate to keyPackageMaster (source
@@ -98,7 +98,7 @@ Non-integral UPM refuses `info.unitsPerEm.fractional` before writes. Integral
 floats and integer subclasses used by UFO OS/2 weight/width exports are accepted;
 bools are not numeric metrics.
 
-## Round-14 history and explicit master scope
+## History and explicit master scope
 
 `glyph.exactSingleUndo` is false: pre/post notifications add a no-op checkpoint
 in addition to the restoring edit. Working shapes are cloned after the baseline
@@ -115,3 +115,23 @@ Round-15 read comparisons exclude only root MCP `lastModified`, named
 Raw receipts retain it; nested lib values with that name remain significant.
 Glyph creation history is counted on the package, subsequent glyph edits on
 the glyph graph. Undo/Redo/reopen payload and geometry comparisons remain gates.
+
+## Checking native readback
+
+Use the [native driver commands](ROUND10-NATIVE.md) with Medio for stored
+hints and `--fixture` pointing to an absolute path to `apache/hint/hint.vfj`
+for TrueType hints. Check that editing hinted outlines refuses `glyph.geometry`
+without changing data or history. After clearing a contour or transforming a
+component, compare the glyph, layers, shapes and shape data through Undo,
+Redo and VFJ reopen. Count distinct history rows across these objects.
+
+The driver ignores a layer's active selection and treats only a bare
+`{"elementData": {}}` as absent geometry. Decorated empty shapes and other
+metadata still count. It retains raw payloads and tolerates coordinate drift
+of up to `0.001` on readback. Compare native bounding boxes with control
+bounds and report curve extrema separately. For flattened outlines, compare
+the rounded result with the stored points.
+
+The interchange driver transfers large replies in 8 KiB chunks and checks
+length and digest before using them. Repeat interchange with the Georgian
+fixture and pen and glyph checks with the variable Plum fixture.

@@ -25,8 +25,6 @@ PAGES = [
     "guides/NATIVE-BOUNDARIES/index.html",
     "guides/NATIVE-FEATURES/index.html",
     "guides/ROUND10-NATIVE/index.html",
-    "guides/ROUND12-NATIVE/index.html",
-    "guides/ROUND13-NATIVE/index.html",
     "guides/ROUND14-NATIVE/index.html",
     "guides/ROUND15-NATIVE/index.html",
     "guides/UFO-INTERCHANGE/index.html",
@@ -132,8 +130,6 @@ class SiteTests(unittest.TestCase):
                 "guides/ROUND10-NATIVE/",
                 "guides/UFO-INTERCHANGE/",
                 "guides/INTEGRATION/",
-                "guides/ROUND12-NATIVE/",
-                "guides/ROUND13-NATIVE/",
                 "guides/LIVE-PEN-RECIPES/",
                 "guides/FONTPARTS-COVERAGE/",
                 "guides/ROUND15-NATIVE/",
@@ -235,24 +231,22 @@ class SiteTests(unittest.TestCase):
         index = (ROOT / "src_docs/md/index.md").read_text()
         self.assertIn(canonical(readme), canonical(index))
         expected = {
-            "src_docs/md/guides/FONTPARTS-COVERAGE.md": "9aced07643cf342670435579a5ca06ea36cf3f1cbd777c513d58c01b1d26e270",
-            "src_docs/md/guides/INTEGRATION.md": "30e06b5e0404c78597ad1cf4aa5d728a0a88c8cfc789a813cd50da85d9f6e709",
+            "src_docs/md/guides/FONTPARTS-COVERAGE.md": "67fdc24300b2bb9e36de30662b58c8b76de0c47c774a3c784ab97c38fca7f31f",
+            "src_docs/md/guides/INTEGRATION.md": "f3a363e160e0b0e1485f9cbcd1305f3aaabad796407a9c976108dbeb095bec84",
             "src_docs/md/guides/LIVE-PEN-RECIPES.md": "98402a015e11e5d943545bc6ae9104096286dc7b5c0bd347becc7c214a775e32",
-            "src_docs/md/guides/NATIVE-BOUNDARIES.md": "9974964ca59122be17c4950dea030bc12f91b299cddc7133c281d4811c082db4",
-            "src_docs/md/guides/NATIVE-FEATURES.md": "be5617191d3a82b9f35e089b1ce8e24315141842b43729e6720ad4a3b23a740c",
-            "src_docs/md/guides/ROUND10-NATIVE.md": "a95c135943bc3310b36ccf81deffb22f77d7f4c9512044d618e81daae706026e",
-            "src_docs/md/guides/ROUND12-NATIVE.md": "3b5e8ae4c4ce867b2335ebbd2ffa95b327baef15aca70fc751d36a2c844d0c1c",
-            "src_docs/md/guides/ROUND13-NATIVE.md": "1169f10544d05838d65bacccf889aa4f6fbca292b41ec644494437c32ab557df",
-            "src_docs/md/guides/ROUND14-NATIVE.md": "16500b076869e83c2970feef8d7c50b37c74f9c6636d4dd264fd398ff33fe6f5",
+            "src_docs/md/guides/NATIVE-BOUNDARIES.md": "3f0422f242c255f4f16b465f9ac0eb11fe8ccc9382a678b85eef02d228fa867d",
+            "src_docs/md/guides/NATIVE-FEATURES.md": "85f1ade066ddc07c3440655fd427a5819b24c0cfa0822d3a923fa199ba04b5a9",
+            "src_docs/md/guides/ROUND10-NATIVE.md": "5e4e0d3359b30d9370a1d9dfc5c7bcc7540d86511171974a6efc16e17e1bec8c",
+            "src_docs/md/guides/ROUND14-NATIVE.md": "160fe0aecb16ac3ec85213cc18cdc4a7c5be01fee6177915289319846060a7f2",
             "src_docs/md/guides/ROUND15-NATIVE.md": "ff5acf13dec3c6b8e1fb601723be5c567fb9bf6b3b5010fd75f9a4b2cacd55bf",
-            "src_docs/md/guides/UFO-INTERCHANGE.md": "222f2a4a7482ebc5805e7de8a29acfd57fa3d6398ff0fbe388879f17d6f8832d",
+            "src_docs/md/guides/UFO-INTERCHANGE.md": "39e61dd265dd942a7881eff0697e96d32ab22c9ba5f79e00b5d3d63f9b3703ce",
         }
         for name, digest in expected.items():
             body = (ROOT / name).read_text().split("---\n", 2)[-1]
             self.assertEqual(
                 hashlib.sha256(canonical(body).encode()).hexdigest(), digest, name
             )
-        self.assertEqual(len(expected), 11)
+        self.assertEqual(len(expected), 9)
         from collections import Counter
 
         guide = ROOT / "src_docs/md/guides/FONTPARTS-COVERAGE.md"
@@ -281,5 +275,5 @@ class SiteTests(unittest.TestCase):
             hashlib.sha256(
                 (ROOT / "verification/issue-105/NATIVE-MANIFEST.json").read_bytes()
             ).hexdigest(),
-            "d939e9274b92940bfe3f335e06df21b450855ee5782bdb9f89a1fa5ae24d0933",
+            "4e8a526415a509539cae3c415093816f7e4f85874802ed81ddda4cbb83016bf2",
         )

@@ -11,8 +11,8 @@ Use focused checks during implementation. Keep source review, ordinary installed
 ## Features and batch recipes
 
 - Reconcile UFO feature source and batch-recipe behavior across the three packages. Qualify the exact feature-source integration from matching artifacts through native history and saved/reopened files. Literal U+2029 editing needs its own successful round trip.
-- For workflow 17 P2, finish post-change graph analysis, controller and ledger review, commit-bound strict docs, reviewed main integration and exact-commit CI/output lineage. Preserve recipe-only No Font operation, explicit external Python selection, case/Unicode containment and no-overwrite checks. Keep complete inputs and independently verify reopened geometry and resources.
-- Test matching P2 archives in two fresh prefixes, then exercise the actual consumer, history, Undo/Redo and reopen. Check separate editor and panel close acknowledgements, terminal child/stdout/scratch cleanup, active-window isolation, dispatch/scheduling retries, the existing read budget and the first-EAGAIN stop without losing the next poll's data. Eight of the minimum eighteen workflows have source qualification. The ledger records zero workflows at full parity and retains all 8,723 obligations.
+- Check recipe-only No Font operation, explicit external Python selection, case/Unicode containment and no-overwrite checks. Keep complete inputs and independently verify reopened geometry and resources.
+- Test matching recipe workbench archives in two fresh prefixes, then exercise the actual consumer, history, Undo/Redo and reopen. Check separate editor and panel close acknowledgements, terminal child/stdout/scratch cleanup, active-window isolation, dispatch/scheduling retries, the existing read budget and the first-EAGAIN stop without losing the next poll's data.
 
 ## Releases and installed consumers
 
@@ -43,10 +43,10 @@ Issue 123 remains paused. Keep Issue 207 candidate reconciliation separate from 
 
 ## Metadata, groups and kerning
 
-- Issue 250 N3 needs a reliable signal or conservative refusal after Undo followed by an unrecorded edit clears Redo. Check the missing stem-snap history row on FontLab 9809. After fontlab/fl#8633 is fixed, verify active, inactive and dirty documents through Undo/Redo before relaxing the guard.
+- Issue 250 N3 needs a reliable signal or conservative refusal after Undo followed by an unrecorded edit clears Redo. Reproduce the missing stem-snap history row in FontLab 9.1 or later. After fontlab/fl#8633 is fixed, verify active, inactive and dirty documents through Undo/Redo before relaxing the guard.
 - Compare D18-2's eight read-only vertical metrics with Font Info and decide whether to support export or writes. Verify integral `unitsPerEm` readback in the live host. Check optional metric clearing, changing name records, key-master fields and exact one-row metadata history.
 - Check the printable-ASCII group-name limit, divergent both-sided classes, dependent-pair validation and global group loss across VFJ save/reopen. Keep explicit zero kerning distinct from absence.
 - Verify installed kerning/editor integration and per-master write/history limits (fontlab/fl#8639 and fontlab/fl#8640). With Light current in a fresh Plum copy, check that the editor names Regular as the default target. Inspect noncurrent-master writes through Undo/Redo/reopen and preserve fractional values on every master before widening support.
 - Qualify structured native feature and JSON-compatible packageLib writes through history and persistence. Retain lossless-source requirements and the arbitrary-text and binary/date refusals.
 
-Once a milestone is integrated, check current branch/worktree attachments and retain unique, recoverable work before removing anything obsolete. See [TODO.md](TODO.md) for individual checks.
+See [TODO.md](TODO.md) for individual checks.

@@ -26,7 +26,7 @@ Qualify native object lifetime, full-font history, Undo/Redo, failure paths and 
 
 ## Organization and checks
 
-`src/` contains the public package and native adapters; `tests/` has offline contracts; `native-drivers/`, `examples/` and `src_docs/md/guides/` hold owned-host drivers and usage. FontLab UI editors belong in App.
+`src/` contains the public package and native adapters; `tests/` has offline contracts; `tests/native_drivers/`, `examples/` and `src_docs/md/guides/` hold owned-host drivers and usage. FontLab UI editors belong in App.
 
 Use the explicit arm64 Python 3.11 `fontport_check` recipe in README, with a matching App checkout. `./test.sh` accepts `FONTLABAPP_DIR`, otherwise uses sibling App, and runs pytest with defcon, fontParts, fontPens, fontTools and ufoLib2.
 
@@ -50,7 +50,7 @@ From this checkout, prepare the shell below. It needs uv, network access,
 an arm64 Python installation or permission for uv to download one, a sibling
 App checkout with the required UI helpers, and a fresh writable external cache.
 App must meet `fontlab-fontlabapp>=1.2.0`; do not fabricate its version.
-Both editable packages are installed only in the external test environment.
+All three editable packages are installed only in the external test environment.
 
 ```sh
 : "${FONTLAB_SCRATCH:?Set FONTLAB_SCRATCH to a writable external-drive folder}"
@@ -72,7 +72,7 @@ fontport_check python -B -m pytest -p no:cacheprovider -q -k 'readme or docs_whe
 fontport_check ruff check --no-cache src tests
 ```
 
-`uv.lock` has no App entry; the project test launcher is not the canonical gate.
+`uv.lock` selects the sibling App checkout; the project test launcher is not the canonical gate.
 Batch tests need installed Fontport because their child uses `python -I`.
 Optional font compilation tests also need ufo2ft in the external environment.
 
@@ -124,20 +124,7 @@ installing into its user folder or publishing a site.
 
 Authored public guides live in `src_docs/md/guides`; five core pages provide website navigation. The site uses fly-january 0.4.0 or later (remote theme assets) with FontLab chrome. Install `src_docs/requirements.txt` with `--require-hashes` in the separate Python 3.13 environment. Run `sh src_docs/build.sh` and `python -m unittest discover -s tests_docs -v`. Generated `docs` is immutable output. The every-main workflow verifies source/output lineage, a shared source epoch and complete tracked plus ignored/untracked parity. All twelve private P/L holds remain; no Pages grant, helper or request belongs here. Preserve native/owner-install gates.
 
-## Integration rounds
-
-After each round of important changes, integrate it into `main` and upstream:
-fetch `origin/main`, build the change on top of it in an isolated branch or
-worktree, and resolve conflicts by keeping both our work and teammates' work.
-Never discard upstream commits, and never force-push. Run the repository's
-checks on the merged result, then push to `origin main`. Record the change in
-CHANGELOG.md, move verified-solved TODO.md items into CHANGELOG.md, update
-PLAN.md, and continue with the next TODO.md item until the list is clear.
 `install.vfpy` is shared: keep it byte-identical in every installer repository.
-
-## Owner workflow — 2026-11-10
-
-After each important round, reconcile current team work and integrate independently reviewed, verified changes into main using the repository's delivery gates. Preserve owner branches, indexes and unrelated work. Move only verified solved TODO items into cumulative CHANGELOG, update PLAN for remaining work, and continue the authorized backlog. Keep unverified native checks and owner-paused tasks open; this workflow does not authorize installation or bypass preservation gates.
 
 ## Verified integration rounds — 2026-11-10
 

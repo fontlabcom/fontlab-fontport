@@ -2,38 +2,36 @@
 this_file: TODO.md
 ---
 
-- [ ] Reconcile UFO feature and batch-recipe behavior across Fontport, App and Scriptmix. Verify input preservation and exact feature source on matching artifacts through native history and reopen. Test literal U+2029 editing separately.
-- [ ] Workflow 17 P2: complete post-change graph, controller/ledger review, staged integration, commit-bound docs and exact-commit CI/output lineage with the recipe and containment checks in PLAN.
-- [ ] Test P2 archives in two fresh prefixes. Check the real consumer, both close acknowledgements, terminal worker cleanup, cancellation/read/retry behavior, history, Undo/Redo and reopened inputs/outputs.
-- [ ] Issue 271: confirm independent cohort review and hook results, then verify the released installer on macOS and Windows after serialized native admission.
-- [ ] Issue 254: qualify the Pens floor on every supported Instamix install route, including an outdated sibling and the no-uv path. Verify the installed version and import of `FONTGATE_NODE_TYPES` in FontLab.
-- [ ] Compare released `glyph_summaries` layer and package Unicode values in FontLab 9 and measure TMetrics typing on the same font.
-- [ ] Issue 255: after explicit D43 recovery/admission, verify installed Fly/App/Fontport paths, startup recipes, the three report windows and the original native UFO/UI/history/reopen workflows with open documents preserved.
-- [ ] Confirm the reviewed App release and owner’s lock-source choice before refreshing optional FontLab integration metadata. The current lock selects the sibling editable.
-- [ ] Test whole-current-App/default resolution and clean wheel/sdist cohorts for the lint, portability and licence changes. Audit payload/privacy/licences, run extracted tests and check default/strict editing and saving.
-- [ ] Reconcile Issue 207 with current adapter and origin guards. Verify object lifetime, whole-font history, failure paths and saved/reopened data on matching installed consumers.
-- [ ] F1 I1: verify native stored-name enumeration and duplicate-owner refusal in both orders, then measure whole-font read timing.
-- [ ] Verify the registered-record Unicode repair on installed artifacts, including noncurrent, no-op and refusal cases. Compare full notes, lib and unrelated data across Apply/Undo/Redo/reopen.
-- [ ] Check canvas-history scope for glyph edits, auxiliary layers and new glyphs, including wrong-owner, unreadable and off-thread refusals and full-font/history preservation.
-- [ ] Exercise all six restored App editor factories in FontLab. Check apply/cancel, callbacks, group/kerning sequence placement, refresh, close and deferred teardown.
-- [ ] Check active-font feature I/O refusals for inactive/stale sources and missing references, then confirm master restoration, Undo/Redo and VFJ reopen.
-- [ ] Check native world ownership, registration/current selection, refresh, events and real save-state/source paths.
-- [ ] Check affine preview, native source/instance axes and maps, batch cancellation/UI scheduling and reopened batch outputs.
-- [ ] Recheck changed/unresolved live FontParts capabilities on owned static, variable and non-Latin fixtures against both native columns of the 1,797-row ledger.
-- [ ] Issue 241: edit the supported contour on a several-shape layer in TGlyph. Check neighboring components/images, whether the edit creates exactly one Undo row, Undo/Redo and save/reopen.
-- [ ] Before widening contour writes, check transformed shapes/layers in layer coordinates, every glyph sharing a shape, contours split across several shapes or added without a contour shape, and combined component/contour edits. Verify identity, transforms, order, names, raw flags and notes through history/reopen.
-- [ ] Check fractional anchors at 10.5/20.25 through reopen and compare hints and TrueType data after an outline edit, Undo and reopen.
-- [ ] Recheck fontlab/fl#8638 with seeded fractional coordinates after switching between fonts with Round coordinates on and off.
-- [ ] Repeat r31 Redo live: confirm the 1e-3 comparator accepts 10.3999996 for 10.4 and catches an actual 0.1 change.
-- [ ] Qualify the Task6c staged PNG/color candidate on current source and complete package/zip artifacts. Check rollback, conflicts, expired handles and writer limits with independent review.
-- [ ] Complete ImageSet/DataSet and native resource parity, including resource preservation in parentless glyph copies.
-- [ ] Check multilayer/guideline/image UFO interchange and detached orphans against reopened geometry, node types, references and metrics, or document reviewed exclusions.
-- [ ] Issue 250 N3: reproduce the cleared-Redo stem-snap gap on FontLab 9809 and identify a reliable guard or refuse the write.
-- [ ] After fontlab/fl#8633 is fixed, check stem snaps on active, inactive and dirty documents with Undo/Redo before relaxing the refusal.
-- [ ] D18-2: compare Font Info against Typo 765/-235/200, hhea 965/-235/0 and Win 965/235. Decide whether the eight read-only metrics should support export or writes.
-- [ ] Verify `get_info("unitsPerEm")` returns an integer on live FontLab 9. Check optional metric clearing, persistent changing name records, key-master fields and exact one-row metadata history.
-- [ ] Check group-name limits, divergent both-sided classes, dependent pairs and legacy/global group persistence after VFJ reopen.
-- [ ] Qualify installed kerning/editor behavior. Check a noncurrent master's writability through Undo/Redo/reopen and fractional history on every master (fontlab/fl#8639, fontlab/fl#8640).
-- [ ] F47-1: with Light current on a fresh Plum copy, verify the editor's write text names the default master Regular.
-- [ ] Verify structured native feature and packageLib history/persistence, retaining arbitrary-text and binary/date refusals.
-- [ ] After qualified integration, inventory obsolete branches/files and current attachments. Retain recoverable unique work before cleanup.
+- [ ] Compare UFO feature edits and batch recipes in Fontport, App and Scriptmix. Check exact source, literal U+2029, unchanged inputs, Undo/Redo and reopen.
+- [ ] Test the recipe workbench from two clean installations. Check No Font mode, path containment, cancellation, read retries, both close signals, worker cleanup and reopened outputs.
+- [ ] Issue 271. Confirm cohort review and hook results, then test the released installer on macOS and Windows under the native lock.
+- [ ] Issue 254. Check every Instamix route with outdated Pens and without uv. Verify the installed version and import FONTGATE_NODE_TYPES in FontLab.
+- [ ] Compare glyph_summaries Unicode values for layers and packages in the released build. Time TMetrics typing on the same font.
+- [ ] Issue 255. After D43 recovery and admission, check Fly/App/Fontport paths, startup recipes, three report windows and UFO/UI history through reopen. Preserve open documents.
+- [ ] Confirm the App release and the owner’s choice of lock source before updating optional integration metadata.
+- [ ] Test clean wheel and sdist installs with default dependencies and current App. Audit files, privacy and licences, run extracted tests and compare default and strict saves.
+- [ ] Issue 207. Reconcile adapter ownership and origin checks. Test object lifetime, failures and whole-font history through reopen with matching consumers.
+- [ ] Time whole-font stored-name enumeration and check duplicate owners in both orders.
+- [ ] Test registered Unicode writes on noncurrent fonts, including no-ops and refusals. Compare notes, lib and unrelated data after Apply, Undo, Redo and reopen.
+- [ ] Check canvas history for glyphs, auxiliary layers and new glyphs. Verify wrong-owner, unreadable and off-thread refusals leave the font and history intact.
+- [ ] Test all six App editors in FontLab. Check apply, cancel, callbacks, group and kerning order, refresh, close and deferred teardown.
+- [ ] Check active-font feature I/O rejects stale or inactive sources and missing references. Verify master restoration, Undo/Redo and VFJ reopen.
+- [ ] Check native document ownership, registration, selection, refresh, events, dirty state and save paths.
+- [ ] Check affine previews, source and instance axes, axis maps and batch UI scheduling.
+- [ ] Compare changed or unresolved FontParts cases with both native ledger columns on static, variable and non-Latin fonts.
+- [ ] Issue 241. Edit a contour among several shapes in TGlyph. Check adjacent components and images, count Undo rows and compare Undo/Redo and reopened data.
+- [ ] Before extending contour writes, check transformed, shared, split and missing shapes and combined component edits. Compare coordinates, identity, transforms, order, names, flags and notes through history and reopen.
+- [ ] Reopen anchors at 10.5/20.25. Compare hints and TrueType data after an outline edit, Undo and reopen.
+- [ ] Recheck fontlab/fl#8638 with fractional points after switching between fonts with Round coordinates on and off.
+- [ ] Verify live Redo accepts 10.3999996 for 10.4 with 0.001 tolerance and rejects a 0.1 change.
+- [ ] Review staged PNG and colour edits in full packages and ZIPs. Test rollback, conflicts, expired handles and writer limits.
+- [ ] Complete ImageSet and DataSet support. Preserve native resources when copying parentless glyphs.
+- [ ] Reopen multilayer UFOs with guidelines and images and test detached glyphs. Compare geometry, node types, references and metrics or document reviewed exclusions.
+- [ ] Reproduce missing stem-snap history after an unrecorded edit clears Redo. Detect the unsafe state or refuse the write.
+- [ ] After fontlab/fl#8633 is fixed, test stem snaps and Undo/Redo on active, inactive and dirty documents before relaxing refusals.
+- [ ] Compare Font Info with Typo 765/-235/200, hhea 965/-235/0 and Win 965/235. Decide whether to export or edit these eight metrics.
+- [ ] Verify integer unitsPerEm, optional metric clearing, name-record persistence, key-master fields and a single metadata Undo row in FontLab.
+- [ ] Check group-name limits, conflicting two-sided classes, dependent pairs and legacy and global groups after VFJ reopen.
+- [ ] Test installed kerning edits on a noncurrent master and fractional pairs on every master through Undo/Redo and reopen (fontlab/fl#8639 and fontlab/fl#8640).
+- [ ] Open a fresh Plum copy with Light current. Check the editor names Regular as the default write target.
+- [ ] Test structured features and packageLib through history and reopen. Keep refusals for arbitrary text, binary values and dates.

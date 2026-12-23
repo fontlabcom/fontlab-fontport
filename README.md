@@ -2,58 +2,22 @@
 this_file: README.md
 ---
 
-## Exact UFO feature source
-
-UFO `font.features.get_blocks()` preserves raw prefix and ordered named source
-slices, including CR/LF/CRLF, Unicode, missing final newlines and duplicate tags.
-`set_blocks()` stores a changed request only when its exact partition survives;
-an unchanged request makes no raw write. Ambiguous declarations remain readable
-as one prefix and refuse changed structured edits. This stores uncompiled code;
-it never follows includes. Native feature history keeps its separate contract.
-Saved `features.fea` bytes preserve the source; an upstream UFO reader can still
-normalize newlines when reopening it.
-
-## Development status — 2026-11-05
-
-Canonical source inspected for this proposal: `998d59313ea7`. This is a dated source observation, not an installed or native acceptance claim.
-
-Reconcile the Issue 207 candidate with the current DesignSpace/UFO/fontParts boundary; preserve all host data and origin guards.
-
-Qualify native object lifetime, full-font history, Undo/Redo, failure paths and saved/reopened artifacts through matching installed consumers.
-
-## Repository and development
-
-`src/` contains the public package and native adapters; `tests/` has offline contracts; `native-drivers/`, `examples/` and `docs/` hold owned-host drivers and usage. FontLab UI editors belong in App.
-
-Use the explicit arm64 Python 3.11 `fontport_check` recipe in README, with a matching App checkout. `./test.sh` accepts `FONTLABAPP_DIR`, otherwise uses sibling App, and runs pytest with defcon, fontParts, fontPens, fontTools and ufoLib2.
-
-The docs use fly-january 0.4.0 or later (remote theme assets) for the FontLab menu and footer. Run these commands from the repository root to rebuild `docs/` with the locked Python 3.13 environment.
-
-```sh
-uv venv --python 3.13 .docs-venv
-. .docs-venv/bin/activate
-uv pip install --require-hashes -r src_docs/requirements.txt
-sh src_docs/build.sh
-```
-
-Keep runtime, ordinary installed artifacts, native workflows and published documentation as separate acceptance results. Track open checks in [TODO.md](TODO.md), the implementation route in [PLAN.md](PLAN.md), and dated evidence in [CHANGELOG.md](CHANGELOG.md).
-
 # Fontport for FontLab
 
-Fontport bridges FontLab 9 to FontParts and UFO data. It provides detached glyph
-conversion, live FontParts objects, explicit document access, affine UFO tools
-and DesignSpace support. It has no UI. Host use requires Python 3.11 arm64; external Python use requires 3.11 or later.
+Use Fontport to edit live FontLab glyphs with FontParts, convert detached
+glyphs and exchange UFO and DesignSpace data. For live editing, use FontLab 9.1 or later with Python 3.11 arm64. Outside FontLab, use Python 3.11 or later.
 
 It uses real fontParts, defcon, fontPens, fontTools and ufoLib2 packages without
 replacing their namespaces or registering a world on import. Native imports are lazy; TypeRig is not required.
 
 ## Install
 
-To install into FontLab 9, open `install.vfpy` from a checkout in FontLab
+To install into FontLab 9.1 or later, open `install.vfpy` from a checkout in FontLab
 (double-click it or drop it onto FontLab), then restart FontLab. The file is a
 short stub that hands the work to
-[fontlab-instamix](https://github.com/fontlabcom/fontlab-python-instamix); if
-instamix is not installed yet, the stub installs it from PyPI first. Instamix
+[fontlab-instamix](https://github.com/fontlabcom/fontlab-python-instamix).
+If Instamix is missing or outdated, the stub looks for a local wheel or source
+checkout before downloading from PyPI. Instamix
 installs the package into FontLab's own `site-packages` and records the install
 under the extension id `com.fontlab.fontport`.
 
@@ -239,10 +203,21 @@ compatibility in Glyport, and FontParts/UFO code in Fontport.
 `examples/fontparts/` has 19 owned-font examples. `tools/fontparts-coverage.py` maintains [the coverage report](src_docs/md/guides/FONTPARTS-COVERAGE.md).
 Current next steps are in [PLAN](PLAN.md) and [TODO](TODO.md).
 
+## Exact UFO feature source
+
+UFO `font.features.get_blocks()` preserves raw prefix and ordered named source
+slices, including CR/LF/CRLF, Unicode, missing final newlines and duplicate tags.
+`set_blocks()` stores a changed request only when its exact partition survives;
+an unchanged request makes no raw write. Ambiguous declarations remain readable
+as one prefix and refuse changed structured edits. This stores uncompiled code;
+it never follows includes. Native feature history keeps its separate contract.
+Saved `features.fea` bytes preserve the source; an upstream UFO reader can still
+normalize newlines when reopening it.
+
 ## Testing
 
 Run from this checkout with uv, network access and reviewed App source beside it.
-uv needs arm64 Python 3.11 or permission to download it. Set `FONTLAB_SCRATCH` to a writable external-drive folder first; both packages install externally for isolated batch children.
+uv needs arm64 Python 3.11 or permission to download it. Set `FONTLAB_SCRATCH` to a writable external-drive folder first; App, Pens and Fontport install externally for isolated batch children.
 
 ```sh
 : "${FONTLAB_SCRATCH:?Set FONTLAB_SCRATCH to a writable external-drive folder}"
@@ -264,7 +239,7 @@ fontport_check python -B -m pytest -p no:cacheprovider -q -k 'readme or docs_whe
 fontport_check ruff check --no-cache src tests
 ```
 
-Checks run the offline suite, docs and lint; optional compilation needs ufo2ft. The project launcher uses an outdated lock.
+These commands run offline tests and lint. Optional compilation needs ufo2ft. `./test.sh` uses `uv run --no-project` with local App and Pens checkouts.
 
 Offline tests are not native proof. Native work needs installed artifacts,
 owned fixtures, import-origin checks and Apply/Undo/Redo/save/reopen comparisons
@@ -278,3 +253,18 @@ The startup launcher is a file for host startup, not input to `run_python`.
 Apache License 2.0; see [LICENSE](LICENSE). Dependencies retain their own licences. No private font corpus or proprietary native source is included.
 
 [Scripts demos](Scripts/README.md) use detached sample data, with host-free `build_report()` results and optional FontLab report windows through Fly/App. No open font is required.
+
+## Repository and development
+
+`src/` contains the public package and native adapters; `tests/` has offline contracts; `tests/native_drivers/`, `examples/` and `src_docs/md/guides/` hold owned-host drivers and usage. FontLab UI editors belong in App.
+
+Use the explicit arm64 Python 3.11 `fontport_check` recipe in README, with a matching App checkout. `./test.sh` accepts `FONTLABAPP_DIR`, otherwise uses sibling App, and runs pytest with defcon, fontParts, fontPens, fontTools and ufoLib2.
+
+The docs use fly-january 0.4.0 or later (remote theme assets) for the FontLab menu and footer. Run these commands from the repository root to rebuild `docs/` with the locked Python 3.13 environment.
+
+```sh
+uv venv --python 3.13 .docs-venv
+. .docs-venv/bin/activate
+uv pip install --require-hashes -r src_docs/requirements.txt
+sh src_docs/build.sh
+```

@@ -7,7 +7,7 @@ this_file: src_docs/md/development-and-limits.md
 ## Testing
 
 Run from this checkout with uv, network access and reviewed App source beside it.
-uv needs arm64 Python 3.11 or permission to download it. Set `FONTLAB_SCRATCH` to a writable external-drive folder first; both packages install externally for isolated batch children.
+uv needs arm64 Python 3.11 or permission to download it. Set `FONTLAB_SCRATCH` to a writable external-drive folder first; App, Pens and Fontport install externally for isolated batch children.
 
 ```sh
 : "${FONTLAB_SCRATCH:?Set FONTLAB_SCRATCH to a writable external-drive folder}"
@@ -29,7 +29,7 @@ fontport_check python -B -m pytest -p no:cacheprovider -q -k 'readme or docs_whe
 fontport_check ruff check --no-cache src tests
 ```
 
-Checks run the offline suite, docs and lint; optional compilation needs ufo2ft. The project launcher uses an outdated lock.
+These commands run offline tests and lint. Optional compilation needs ufo2ft. `./test.sh` uses `uv run --no-project` with local App and Pens checkouts.
 
 Offline tests are not native proof. Native work needs installed artifacts,
 owned fixtures, import-origin checks and Apply/Undo/Redo/save/reopen comparisons

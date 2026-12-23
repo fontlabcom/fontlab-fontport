@@ -4,7 +4,7 @@ this_file: src_docs/md/installation.md
 
 # Installation
 
-## Install
+Use FontLab 9.1 or later to edit live fonts. For standalone UFO work, install Fontport in Python 3.11 or later.
 
 FontLab supplies `fontlab`, `fontgate`, `fontpr` and PythonQt. It needs Python
 packages built for its own Python 3.11 arm64 runtime. The owner manages editable
