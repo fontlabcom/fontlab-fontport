@@ -37,4 +37,5 @@ this_file: TODO.md
 - [ ] Open a fresh Plum copy with Light current. Check the editor names Regular as the default write target.
 - [ ] Test structured features and packageLib through history and reopen. Keep refusals for arbitrary text, binary values and dates.
 - [ ] Verify the release documentation’s generated output and source commit in CI. Check navigation, search and readability in the light theme.
-- [ ] Verify the live site after the owner authorizes publication and lifts the private Pages hold.
+- [ ] Check the [published Fontport site](https://code.fontlab.com/fontlab-fontport/).
+- [ ] Verify CI, the GitHub release and the PyPI artifacts for v1.2.20.

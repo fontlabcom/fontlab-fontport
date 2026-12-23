@@ -124,11 +124,11 @@ CHANGELOG. Keep implemented-only native/artifact checks open in TODO. Issue 123
 remains paused; no instruction here authorizes driving the owner's FontLab,
 installing into its user folder or publishing a site.
 
-## Source/build-only documentation
+## Documentation
 
 The five core pages live in `src_docs/md`. The maintained guides live in
 `src_docs/md/guides`. The site uses the `fly-january-remote` theme with FontLab
-chrome. The requirements lock pins fly-january 0.4.0. Install `src_docs/requirements.txt` with `--require-hashes` in the separate Python 3.13 environment. Run `sh src_docs/build.sh` and `python -m unittest discover -s tests_docs -v`. Generated `docs` is immutable output. The every-main workflow verifies source/output lineage, a shared source epoch and complete tracked plus ignored/untracked parity. All twelve private P/L holds remain; no Pages grant, helper or request belongs here. Preserve native/owner-install gates.
+chrome. The requirements lock pins fly-january 0.4.0. Install `src_docs/requirements.txt` with `--require-hashes` in the separate Python 3.13 environment. Run `sh src_docs/build.sh` and `python -m unittest discover -s tests_docs -v`. Generated `docs` is immutable output. The every-main workflow verifies source/output lineage, a shared source epoch and complete tracked plus ignored/untracked parity. The [Fontport documentation](https://code.fontlab.com/fontlab-fontport/) is public. Preserve native and owner-install gates.
 
 `install.vfpy` is shared: keep it byte-identical in every installer repository.
 
@@ -152,10 +152,10 @@ CHANGELOG, retaining every unrelated entry and placing new progress first. Keep
 TODO flat and unchecked, update PLAN to remaining work, and continue the next
 authorized task. Unverified native, SDK, UI, history, artifact, adoption and
 publication checks stay open. The workspace root remains non-Git. Preserve
-excluded repositories, recovery, licences and private data; this workflow does
-not authorize FontLab installation or native operations, resume Issue 123, or
-lift private Pages holds. Native upstream fixes use reviewed PRs to the
-cause-appropriate Proteus, FontGate or pyfontgate repository.
+excluded repositories, recovery, licences and private data. FontLab installation
+and native operations require authorization. Issue 123 stays paused. Native
+upstream fixes use reviewed PRs to the cause-appropriate Proteus, FontGate or
+pyfontgate repository.
 
 ## Isolated successors
 

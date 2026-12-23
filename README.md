@@ -17,10 +17,10 @@ To install into FontLab 9.1 or later, open `install.vfpy` from a checkout in Fon
 (double-click it or drop it onto FontLab), then restart FontLab. The file is a
 short stub that hands the work to
 [fontlab-instamix](https://github.com/fontlabcom/fontlab-python-instamix).
-If Instamix is missing or outdated, the stub looks for a local wheel or source
-checkout before downloading from PyPI. Instamix
-installs the package into FontLab's own `site-packages` and records the install
-under the extension id `com.fontlab.fontport`.
+The stub requires Instamix 1.0.21 or later. If Instamix is missing or outdated,
+the stub looks for a local wheel or source checkout before downloading from PyPI.
+Instamix installs the package into FontLab's own `site-packages` and records the
+install under the extension id `com.fontlab.fontport`.
 
 FontLab supplies `fontlab`, `fontgate`, `fontpr` and PythonQt. Use packages
 built for FontLab’s Python 3.11 runtime and architecture. The owner manages editable

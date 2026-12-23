@@ -15,7 +15,8 @@ The record below gives the earlier source results at `f23f9f2`: 5,175 tests
 passed, one skipped, and the optional compiler test, Ruff, strict site build
 and 37 documentation tests passed. `a3a09b3` adds an export regression without
 a separate test receipt here. This documentation pass leaves installed, live
-FontLab, Windows, light-theme, generated-output and publication checks open.
+FontLab, Windows, light-theme and generated-output checks open. Release CI,
+GitHub, PyPI and published-site checks are also open.
 
 ## 2026-12-23 — Issue 280 T22 kerning review
 
@@ -49,4 +50,4 @@ Release v1.2.18 at `862f8c8` published the wheel and sdist through GitHub Action
 
 On the merged source at `c5878ef`, the arm64 Python 3.11 suite passed 5,151 tests with one skip and 63 warnings using Instamix 1.0.18. All 37 Python 3.13 documentation tests passed. The release scripts passed Bash syntax checks and the local publishing handoff passed both its simulated success and workflow-failure checks.
 
-[TODO.md](TODO.md) lists the remaining checks. Issue 271 still needs the cohort review and hook evidence and an installed macOS/Windows check. Issue 123 remains paused. Issue 255 requires D43 native admission, and the private Pages holds remain in force.
+[TODO.md](TODO.md) lists the remaining checks. Issue 271 still needs the cohort review and hook evidence and an installed macOS/Windows check. Issue 123 remains paused. Issue 255 requires D43 native admission.

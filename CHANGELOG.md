@@ -9,6 +9,7 @@ this_file: CHANGELOG.md
 - Font-level groups follow the default master. DesignSpace exports each master's own groups and pairs. Export losses and bulk copy or scaling warnings identify skipped pairs, including each side's glyph or group mode.
 - Native kerning reads and UFO export now omit only pairs with unmapped groups. Use `font.kerning.unresolved()` to inspect them. Edits preserve those pairs and refuse new explicit zeros when scaling would change them.
 - Clarified FontLab 9.1 requirements, moved native readback checks into the guides and removed obsolete delivery tasks.
+- The installer now updates Instamix to 1.0.21 or later, which never deletes the user's own links or folders.
 
 ## 1.2.19 — 2026-12-14
 

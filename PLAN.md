@@ -17,6 +17,7 @@ Use focused checks during implementation. Keep source review, ordinary installed
 
 ## Releases and installed consumers
 
+- Verify CI for v1.2.20 and check the GitHub release and PyPI artifacts. The release workflow uses GitHub trusted publishing for PyPI.
 - Issue 271 still needs confirmation of the independent cohort review and required hooks, followed by serialized macOS/Windows installer checks. Preserve owner files through conflicts and partial failure.
 - Issue 254 needs the installed Pens floor checked on every supported Instamix route, including a stale sibling checkout and fallback without uv. Verify that compatible Pens supplies `FONTGATE_NODE_TYPES` and an older installation cannot silently satisfy `fontlab-python-pens>=1.0.0`.
 - With the released Fontport installed in FontLab 9, compare `glyph_summaries` Unicode values from layer targets with the package values and measure TMetrics typing on the same font.
@@ -27,11 +28,11 @@ Use focused checks during implementation. Keep source review, ordinary installed
 ## Documentation release checks
 
 - Build the site from the release source. Verify the generated output and its source commit in CI, then check navigation, search and readability in the light theme.
-- Verify the live site only after the owner lifts the private Pages hold and authorizes publication.
+- Check the [published Fontport site](https://code.fontlab.com/fontlab-fontport/).
 
 ## Native adapters and object lifetime
 
-Issue 123 remains paused. Keep Issue 207 candidate reconciliation separate from canonical adoption. Issue 210 describes the future plugin split, Issue 211 retains follow-ups, and Issue 214 is the preparation catalogue. All private Pages holds remain in force.
+Issue 123 remains paused. Keep Issue 207 candidate reconciliation separate from canonical adoption. Issue 210 describes the future plugin split, Issue 211 retains follow-ups, and Issue 214 is the preparation catalogue.
 
 - Reconcile Issue 207 with the current DesignSpace/UFO/fontParts boundary and preserve host data and origin guards. Qualify object lifetime, full-font history, failure paths and saved/reopened data through matching installed consumers.
 - F1 I1 needs native duplicate-owner checks in both orders using stored `fgFont.keys()` names. Measure whole-font enumeration cost before changing repeated lookups. Verify registered-record Unicode writes on noncurrent fonts through no-op, refusal, Apply, Undo, Redo and reopen, preserving native-global notes, lib and unrelated fields.
