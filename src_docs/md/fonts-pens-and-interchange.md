@@ -9,6 +9,9 @@ this_file: src_docs/md/fonts-pens-and-interchange.md
 Inside FontLab, use a native glyph and an owned destination:
 
 The examples require installed `fontlab-fly>=1.3.0` and their canonical providers.
+Install [Fly and its matching providers](https://github.com/fontlabcom/fontlab-fly#install)
+in the same interpreter before running the Scripts or generated startup
+recipes.
 
 ```python
 from fly.fp.transfer import to_fontparts, to_ufo_glyph, write_glyph
@@ -37,7 +40,8 @@ Use the chosen document's MCP font id, distinct from its native pointer id:
 from fly.fp.host import NativeFontBackend
 from fly.fp.live import RFont
 
-font = RFont(NativeFontBackend(font_id))
+backend = NativeFontBackend(font_id)
+font = RFont(backend)
 font["A"].width = 600
 font.info.apply({"familyName": "My Family", "ascender": 810.5},
                 undo_name="Edit font information")
@@ -46,6 +50,16 @@ font.close()    # detaches this borrowed binding
 ```
 
 Glyphs are real FontParts RGlyph objects backed by defcon notifications.
+The detached `UFOBackend` preserves image filenames, all six transformation
+values and color through checked edits, staged `edit_glyph` and backend writes. Image payloads
+stay in the existing UFO image set. Native image transfer still refuses images.
+Checked `glyph.image.data` reads and writes actual PNG bytes on `UFOBackend`;
+failed image transactions restore the target glyph and newly inserted resource.
+Shared image assets stay intact. Within `font.edit_glyph`, PNG bytes and actual
+image color/transform stay local until the final glyph commits. Clearing an image
+discards its pending bytes. Staged glyph/image handles expire on context exit;
+reacquire handles after exit or failed refresh. Native image storage and font-level
+resource collections remain separate open requirements.
 Refresh and `invalidate()` stale loaded child handles; reacquire them after a
 rejected edit because rollback can reconstruct the glyph. External same-name replacement needs refresh. `capabilities()` reports explicit backend limits.
 Native glyph/layer writes use App's canvas-history guard. In a Glyph window,
@@ -78,8 +92,15 @@ the explicit destination in the Fontport handle.
   Undo/Redo and VFJ checkpoints exist. Fractional values refuse because native
   Redo rounds them; keys also have host name restrictions.
   Font-level groups and pairs use the default master. Select it to edit groups.
-  `font.kerning.unresolved()` lists pairs omitted because a group is missing.
-  Delete pairs explicitly or edit the snapshot returned by `get_kerning()`.
+  `font.kerning.unresolved()` lists pairs with an unmapped group. Pass a master
+  name to inspect its pairs. Each report includes the native names, value and
+  glyph or group mode on each side.
+  To delete pairs, use `del font.kerning[left, right]` or remove them from the
+  snapshot returned by `backend.get_kerning()` and pass it to
+  `font.kerning.apply(snapshot)`. A plain mapping cannot delete by omission.
+  Native writes preserve omitted pairs and refuse stale snapshots before writing.
+  A new explicit zero is refused when the target master has omitted pairs.
+  UFO and DesignSpace exports report the omitted pairs in their losses.
 - Features use VFJ-canonical source: `font.features.get_blocks()` and
   `set_blocks({"prefix": text, "features": [(tag, code)]})`. Arbitrary changing
   whole-text replacement is unsupported. `FeatureEdit` stages text for compatible
@@ -95,11 +116,11 @@ See [native boundaries](guides/NATIVE-BOUNDARIES.md), [feature source](guides/NA
 
 ## Feature source and the moved editors
 
-Fontport has no UI (issue 201). FontLab editors now live in `fontlabapp.fontui`
-(App’s optional `fontport` extra); they call Fontport lazily, so install them with
-`pip install "fontlab-fontlabapp[fontport]"`. `fontlab_fontport.ui` is a tombstone
-for one release: old factory and module access raises `ImportError` naming the
-corresponding App home. The restored factories are:
+FontLab editors live in `fontlabapp.fontui` and use App’s optional `fontport`
+extra. Install that extra from a matching App checkout with Fontport and its
+dependencies available in the same interpreter. Access through the old
+`fontlab_fontport.ui` factory names or submodules raises `ImportError` with
+the new location.
 
 | Factory                                                          | Input and purpose                           |
 | ---------------------------------------------------------------- | ------------------------------------------- |
@@ -111,7 +132,6 @@ corresponding App home. The restored factories are:
 | `glyph_sequence(font, parent=None, on_select=None)`              | Preview text or slash-separated glyph names |
 
 ```python
-# old (removed): from fontlab_fontport.ui import font_info_editor
 from fly.ap.fontui import font_info_editor
 
 editor = font_info_editor(font)
@@ -125,6 +145,12 @@ Batch work runs in a separate installed Python 3.11+ interpreter. Pass `python=`
 or set `FONTLABAPP_BATCH_PYTHON`; Start refuses when neither is set.
 The child uses `-I`, ignores PYTHONPATH, and receives only PATH, HOME, TMPDIR,
 USER, LOGNAME and locale variables. Install Fontport in that child environment.
+Batch destinations must be outside every resolved input UFO tree, including later
+inputs, symlink aliases, and case or Unicode spellings that the filesystem
+identifies as the same input. Distinct filesystem objects remain distinct.
+Existing targets are never overwritten. A destination
+folder above the inputs is allowed when the generated UFOs are distinct, absent
+siblings outside all input trees.
 [The App transform example](https://github.com/fontlabcom/fontlab-fontlabapp/blob/a5a8732e4cdf2cd5a5bfb75f51f33708868cdec3/examples/font_transform.py) connects preview and batch.
 Affine transforms do not preserve stems or provide arbitrary interpolation.
 `fontlabapp.fontui.feature_blocks` owns the active-font helpers. The deprecated
@@ -146,12 +172,13 @@ compatibility in Glyport, and FontParts/UFO code in Fontport.
 | `host`, `application`, `world`, `capabilities`                           | Native document bridge, ownership and limits                                                                                                                                                                                                       |
 | `info`, `groups`, `kerning`, `*_edit`, `native_groups`, `native_kerning` | Data validation, staging and native mappings                                                                                                                                                                                                       |
 | `fontdata`, `native_features`, `native_feature_split`                    | Lib and feature source boundaries                                                                                                                                                                                                                  |
+| `ufo_features`                                                           | Exact UFO feature source slices and checked structured staging                                                                                                                                                                                     |
 | `interchange`, `export`, `paths`, `deploy`                               | UFO sessions, selected export, absolute paths and startup launcher                                                                                                                                                                                 |
 | `recipe`, `recipes`, `operations`, `batch`, `designspace`, `glyphrun`    | Affine recipes, batch, axis inspection and sequence layout                                                                                                                                                                                         |
-| `designspace_io`, `native_import`                                        | `export_designspace(backend, "Font.designspace")`: axes, sources, instances and one UFO per master (per-master groups and kerning, no rules); `import_designspace(path)` / `import_ufo_native(path)` open them through the native opener           |
+| `designspace_io`, `native_import`                                        | `export_designspace(backend, destination)` writes axes, sources, instances and one UFO per master with its groups and kerning. It requires an absolute destination and reports losses such as rules. `import_designspace(path)` and `import_ufo_native(path)` open existing files through FontLab.           |
 | `ui/`, `feature_blocks`                                                  | UI tombstone (editors moved to `fontlabapp.fontui`) and deprecated lazy feature forwarder                                                                                                                                                          |
 | `testing`, `testing_exclusions`                                          | Upstream FontParts yardstick and named exclusions                                                                                                                                                                                                  |
 
-`tests/` holds offline regressions; `tests/native_drivers/` holds phased host probes (test harness, not shipped);
+`tests/` holds offline regressions; `tests/native_drivers/` holds phased host probes included in the source distribution.
 `examples/fontparts/` has 19 owned-font examples. `tools/fontparts-coverage.py` maintains [the coverage report](guides/FONTPARTS-COVERAGE.md).
-Current next steps are in [PLAN](https://github.com/fontlabcom/fontlab-fontport/blob/bbe74e286b8281ae22b383cf42755d9d084c8aae/PLAN.md) and [TODO](https://github.com/fontlabcom/fontlab-fontport/blob/bbe74e286b8281ae22b383cf42755d9d084c8aae/TODO.md).
+Current next steps are in [PLAN](https://github.com/fontlabcom/fontlab-fontport/blob/main/PLAN.md) and [TODO](https://github.com/fontlabcom/fontlab-fontport/blob/main/TODO.md).

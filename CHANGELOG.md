@@ -2,13 +2,16 @@
 this_file: CHANGELOG.md
 ---
 
-## Unreleased
+## 1.2.20 — 2026-12-23
 
 - UFO and DesignSpace exports list each omitted kerning pair once.
 - Native kerning writes now check the original pairs and refuse stale edits. A plain mapping can no longer delete pairs by omission. Use the returned snapshot or delete explicitly.
 - Font-level groups follow the default master. DesignSpace exports each master's own groups and pairs. Export losses and bulk copy or scaling warnings identify skipped pairs, including each side's glyph or group mode.
 - Native kerning reads and UFO export now omit only pairs with unmapped groups. Use `font.kerning.unresolved()` to inspect them. Edits preserve those pairs and refuse new explicit zeros when scaling would change them.
 - Clarified FontLab 9.1 requirements, moved native readback checks into the guides and removed obsolete delivery tasks.
+
+## 1.2.19 — 2026-12-14
+
 - The documentation uses fly-january 0.4.0 or later (remote theme assets).
 - The documentation build now accepts fly-january 0.3.0 or later and locks 0.3.0 for reproducible builds.
 - Site now uses the fly-january 0.2.1 theme (chrome: fontlab).

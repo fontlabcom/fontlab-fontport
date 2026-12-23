@@ -14,9 +14,9 @@ Record deferred checks and known limits plainly. Do not call untested native, in
 
 Choose the next substantial useful feature or shared fix and carry its affected providers and consumers together. Timebox supporting investigation; once focused checks establish a usable increment, continue functionality work. Queue detailed testing for a later pass with its concrete remaining checks instead of letting test infrastructure displace product delivery.
 
-## Current scope — 2026-11-05
+## Issue 207 follow-up
 
-Issue 230 documentation reconciliation is current. Issue 123 remains paused. The qualified Issue 207 isolated candidate is separate from canonical source, installed artifacts, native acceptance and publication. Reconcile that candidate with later work before integration. Issue 210 specifies future architecture; Issue 211 retains unfinished follow-up checks. Retained dated receipts describe their original source and acceptance surface only.
+Issue 123 remains paused. See PLAN and TODO for the current work. The qualified Issue 207 isolated candidate is separate from canonical source, installed artifacts, native acceptance and publication. Reconcile that candidate with later work before integration. Issue 210 specifies future architecture; Issue 211 retains unfinished follow-up checks. Retained dated receipts describe their original source and acceptance surface only.
 
 Canonical source inspected for this proposal: `998d59313ea7`. This is a dated source observation, not an installed or native acceptance claim.
 
@@ -28,7 +28,9 @@ Qualify native object lifetime, full-font history, Undo/Redo, failure paths and 
 
 `src/` contains the public package and native adapters; `tests/` has offline contracts; `tests/native_drivers/`, `examples/` and `src_docs/md/guides/` hold owned-host drivers and usage. FontLab UI editors belong in App.
 
-Use the explicit arm64 Python 3.11 `fontport_check` recipe in README, with a matching App checkout. `./test.sh` accepts `FONTLABAPP_DIR`, otherwise uses sibling App, and runs pytest with defcon, fontParts, fontPens, fontTools and ufoLib2.
+Use the explicit macOS arm64 Python 3.11 `fontport_check` recipe in README.
+`./test.sh` uses sibling App or `FONTLABAPP_DIR`, installs sibling Pens
+editable, and adds sibling Fly source to `PYTHONPATH`.
 
 # Fontport rules
 
@@ -47,8 +49,9 @@ Bridge FontLab to real FontParts objects and UFO data without replacing upstream
 
 Host work requires Python 3.11 arm64. A generic 3.11 selector can choose x86_64.
 From this checkout, prepare the shell below. It needs uv, network access,
-an arm64 Python installation or permission for uv to download one, a sibling
-App checkout with the required UI helpers, and a fresh writable external cache.
+an arm64 Python installation or permission for uv to download one, sibling
+App, Pens and Fly checkouts, and a fresh writable external cache. Use an App
+checkout with the required UI helpers.
 App must meet `fontlab-fontlabapp>=1.2.0`; do not fabricate its version.
 All three editable packages are installed only in the external test environment.
 
@@ -72,9 +75,10 @@ fontport_check python -B -m pytest -p no:cacheprovider -q -k 'readme or docs_whe
 fontport_check ruff check --no-cache src tests
 ```
 
-`uv.lock` selects the sibling App checkout; the project test launcher is not the canonical gate.
+`uv.lock` selects editable sibling App and Pens. Use the required source
+and coverage gates for milestone qualification.
 Batch tests need installed Fontport because their child uses `python -I`.
-Optional font compilation tests also need ufo2ft in the external environment.
+Optional font compilation tests also need `ufo2ft>=3.9.1` in the external environment.
 
 ## Host limits
 
@@ -122,7 +126,9 @@ installing into its user folder or publishing a site.
 
 ## Source/build-only documentation
 
-Authored public guides live in `src_docs/md/guides`; five core pages provide website navigation. The site uses fly-january 0.4.0 or later (remote theme assets) with FontLab chrome. Install `src_docs/requirements.txt` with `--require-hashes` in the separate Python 3.13 environment. Run `sh src_docs/build.sh` and `python -m unittest discover -s tests_docs -v`. Generated `docs` is immutable output. The every-main workflow verifies source/output lineage, a shared source epoch and complete tracked plus ignored/untracked parity. All twelve private P/L holds remain; no Pages grant, helper or request belongs here. Preserve native/owner-install gates.
+The five core pages live in `src_docs/md`. The maintained guides live in
+`src_docs/md/guides`. The site uses the `fly-january-remote` theme with FontLab
+chrome. The requirements lock pins fly-january 0.4.0. Install `src_docs/requirements.txt` with `--require-hashes` in the separate Python 3.13 environment. Run `sh src_docs/build.sh` and `python -m unittest discover -s tests_docs -v`. Generated `docs` is immutable output. The every-main workflow verifies source/output lineage, a shared source epoch and complete tracked plus ignored/untracked parity. All twelve private P/L holds remain; no Pages grant, helper or request belongs here. Preserve native/owner-install gates.
 
 `install.vfpy` is shared: keep it byte-identical in every installer repository.
 

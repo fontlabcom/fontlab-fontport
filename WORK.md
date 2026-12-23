@@ -2,6 +2,21 @@
 this_file: WORK.md
 ---
 
+## 2026-12-23 — 1.2.20 documentation
+
+The README, site pages and contributor guidance now match the branch’s kerning,
+dependency and build contracts. The release entries cover the four commits
+since v1.2.19. Every existing TODO still has an open check.
+
+Three focused documentation tests passed. README/index parity, guide hashes,
+local links, shell syntax and the documentation-only diff passed source checks.
+
+The record below gives the earlier source results at `f23f9f2`: 5,175 tests
+passed, one skipped, and the optional compiler test, Ruff, strict site build
+and 37 documentation tests passed. `a3a09b3` adds an export regression without
+a separate test receipt here. This documentation pass leaves installed, live
+FontLab, Windows, light-theme, generated-output and publication checks open.
+
 ## 2026-12-23 — Issue 280 T22 kerning review
 
 The [native guide](src_docs/md/guides/NATIVE-BOUNDARIES.md) records the C++ group lookup and synchronization paths. The setter used by the fake follows `pyfontgate/fgkerning.cxx:741–746,765–771` and `FontGate/opentype/layout_kerning.h:460–463`. Zero erases a pair and an absent erase is harmless in `FontGate/opentype/layout_kerning.cpp:1019–1024,1061–1064`.

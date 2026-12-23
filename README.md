@@ -5,10 +5,11 @@ this_file: README.md
 # Fontport for FontLab
 
 Use Fontport to edit live FontLab glyphs with FontParts, convert detached
-glyphs and exchange UFO and DesignSpace data. For live editing, use FontLab 9.1 or later with Python 3.11 arm64. Outside FontLab, use Python 3.11 or later.
+glyphs and exchange UFO and DesignSpace data. For live editing, use FontLab 9.1 or later with its bundled Python 3.11. Outside FontLab, use Python 3.11 or later.
 
-It uses real fontParts, defcon, fontPens, fontTools and ufoLib2 packages without
-replacing their namespaces or registering a world on import. Native imports are lazy; TypeRig is not required.
+Fontport uses fontParts, defcon, fontlab-python-pens, fontPens, fontTools and
+ufoLib2. It keeps their namespaces and leaves world registration to the caller.
+Native imports are lazy.
 
 ## Install
 
@@ -21,16 +22,17 @@ checkout before downloading from PyPI. Instamix
 installs the package into FontLab's own `site-packages` and records the install
 under the extension id `com.fontlab.fontport`.
 
-FontLab supplies `fontlab`, `fontgate`, `fontpr` and PythonQt. It needs Python
-packages built for its own Python 3.11 arm64 runtime. The owner manages editable
+FontLab supplies `fontlab`, `fontgate`, `fontpr` and PythonQt. Use packages
+built for FontLab’s Python 3.11 runtime and architecture. The owner manages editable
 installs into FontLab; do not run host install/uninstall commands yourself. Canonical editable sources may differ from this worktree.
 
-Fontport base installation needs no App. The optional `fontlab` extra requires
-`fontlab-fontlabapp>=1.2.0` for native edit guards and the legacy feature forwarder.
-It does not establish registry availability, native acceptance or a release. `fontlab-fontlabapp` is not on a package
-index, so `pip install "fontlab-fontport[fontlab]"` cannot resolve it: install `fontlab-fontlabapp` from a checkout first. For
-development, `[tool.uv.sources]` resolves it from the sibling `../fontlab-fontlabapp` checkout, and `uv.lock` records
-that path source.
+Standalone UFO and DesignSpace work uses the base package. Provide
+`fontlab-python-pens>=1.0.0` from a matching source checkout or wheel when
+the package index cannot supply it. The optional `fontlab` extra requires
+`fontlab-fontlabapp>=1.2.0` for native edit guards and the legacy feature
+forwarder. Provide App from a matching checkout or wheel as well.
+For development, `[tool.uv.sources]` and `uv.lock` select the sibling
+`../fontlab-python-pens` and `../fontlab-fontlabapp` checkouts.
 See [dependencies](DEPENDENCIES.md) for package roles and version policy.
 
 ## Detached glyphs and pens
@@ -38,10 +40,9 @@ See [dependencies](DEPENDENCIES.md) for package roles and version policy.
 Inside FontLab, use a native glyph and an owned destination:
 
 The examples require installed `fontlab-fly>=1.3.0` and their canonical providers.
-The source installer copies Scripts but does not install or check Fly. Install
-[Fly and its matching providers](https://github.com/fontlabcom/fontlab-fly#install)
-separately in the same interpreter before running the Scripts or generated
-startup recipes. The Fontport library has no mandatory Fly dependency.
+Install [Fly and its matching providers](https://github.com/fontlabcom/fontlab-fly#install)
+in the same interpreter before running the Scripts or generated startup
+recipes.
 
 ```python
 from fly.fp.transfer import to_fontparts, to_ufo_glyph, write_glyph
@@ -70,7 +71,8 @@ Use the chosen document's MCP font id, distinct from its native pointer id:
 from fly.fp.host import NativeFontBackend
 from fly.fp.live import RFont
 
-font = RFont(NativeFontBackend(font_id))
+backend = NativeFontBackend(font_id)
+font = RFont(backend)
 font["A"].width = 600
 font.info.apply({"familyName": "My Family", "ascender": 810.5},
                 undo_name="Edit font information")
@@ -121,8 +123,15 @@ the explicit destination in the Fontport handle.
   Undo/Redo and VFJ checkpoints exist. Fractional values refuse because native
   Redo rounds them; keys also have host name restrictions.
   Font-level groups and pairs use the default master. Select it to edit groups.
-  `font.kerning.unresolved()` lists pairs omitted because a group is missing.
-  Delete pairs explicitly or edit the snapshot returned by `get_kerning()`.
+  `font.kerning.unresolved()` lists pairs with an unmapped group. Pass a master
+  name to inspect its pairs. Each report includes the native names, value and
+  glyph or group mode on each side.
+  To delete pairs, use `del font.kerning[left, right]` or remove them from the
+  snapshot returned by `backend.get_kerning()` and pass it to
+  `font.kerning.apply(snapshot)`. A plain mapping cannot delete by omission.
+  Native writes preserve omitted pairs and refuse stale snapshots before writing.
+  A new explicit zero is refused when the target master has omitted pairs.
+  UFO and DesignSpace exports report the omitted pairs in their losses.
 - Features use VFJ-canonical source: `font.features.get_blocks()` and
   `set_blocks({"prefix": text, "features": [(tag, code)]})`. Arbitrary changing
   whole-text replacement is unsupported. `FeatureEdit` stages text for compatible
@@ -138,11 +147,11 @@ See [native boundaries](src_docs/md/guides/NATIVE-BOUNDARIES.md), [feature sourc
 
 ## Feature source and the moved editors
 
-Fontport has no UI (issue 201). FontLab editors now live in `fontlabapp.fontui`
-(App’s optional `fontport` extra); they call Fontport lazily, so install them with
-`pip install "fontlab-fontlabapp[fontport]"`. `fontlab_fontport.ui` is a tombstone
-for one release: old factory and module access raises `ImportError` naming the
-corresponding App home. The restored factories are:
+FontLab editors live in `fontlabapp.fontui` and use App’s optional `fontport`
+extra. Install that extra from a matching App checkout with Fontport and its
+dependencies available in the same interpreter. Access through the old
+`fontlab_fontport.ui` factory names or submodules raises `ImportError` with
+the new location.
 
 | Factory                                                          | Input and purpose                           |
 | ---------------------------------------------------------------- | ------------------------------------------- |
@@ -154,7 +163,6 @@ corresponding App home. The restored factories are:
 | `glyph_sequence(font, parent=None, on_select=None)`              | Preview text or slash-separated glyph names |
 
 ```python
-# old (removed): from fontlab_fontport.ui import font_info_editor
 from fly.ap.fontui import font_info_editor
 
 editor = font_info_editor(font)
@@ -173,8 +181,8 @@ inputs, symlink aliases, and case or Unicode spellings that the filesystem
 identifies as the same input. Distinct filesystem objects remain distinct.
 Existing targets are never overwritten. A destination
 folder above the inputs is allowed when the generated UFOs are distinct, absent
-siblings outside all input trees. See [the containment defect](https://github.com/Fontlab/fl/issues/8624).
-[The App transform example](../fontlab-fontlabapp/examples/font_transform.py) connects preview and batch.
+siblings outside all input trees.
+[The App transform example](https://github.com/fontlabcom/fontlab-fontlabapp/blob/a5a8732e4cdf2cd5a5bfb75f51f33708868cdec3/examples/font_transform.py) connects preview and batch.
 Affine transforms do not preserve stems or provide arbitrary interpolation.
 `fontlabapp.fontui.feature_blocks` owns the active-font helpers. The deprecated
 `fontlab_fontport.feature_blocks` lazily forwards `read_feature_blocks(package)` and
@@ -198,11 +206,11 @@ compatibility in Glyport, and FontParts/UFO code in Fontport.
 | `ufo_features`                                                           | Exact UFO feature source slices and checked structured staging                                                                                                                                                                                     |
 | `interchange`, `export`, `paths`, `deploy`                               | UFO sessions, selected export, absolute paths and startup launcher                                                                                                                                                                                 |
 | `recipe`, `recipes`, `operations`, `batch`, `designspace`, `glyphrun`    | Affine recipes, batch, axis inspection and sequence layout                                                                                                                                                                                         |
-| `designspace_io`, `native_import`                                        | `export_designspace(backend, "Font.designspace")`: axes, sources, instances and one UFO per master (per-master groups and kerning, no rules); `import_designspace(path)` / `import_ufo_native(path)` open them through the native opener           |
+| `designspace_io`, `native_import`                                        | `export_designspace(backend, destination)` writes axes, sources, instances and one UFO per master with its groups and kerning. It requires an absolute destination and reports losses such as rules. `import_designspace(path)` and `import_ufo_native(path)` open existing files through FontLab.           |
 | `ui/`, `feature_blocks`                                                  | UI tombstone (editors moved to `fontlabapp.fontui`) and deprecated lazy feature forwarder                                                                                                                                                          |
 | `testing`, `testing_exclusions`                                          | Upstream FontParts yardstick and named exclusions                                                                                                                                                                                                  |
 
-`tests/` holds offline regressions; `tests/native_drivers/` holds phased host probes (test harness, not shipped);
+`tests/` holds offline regressions; `tests/native_drivers/` holds phased host probes included in the source distribution.
 `examples/fontparts/` has 19 owned-font examples. `tools/fontparts-coverage.py` maintains [the coverage report](src_docs/md/guides/FONTPARTS-COVERAGE.md).
 Current next steps are in [PLAN](PLAN.md) and [TODO](TODO.md).
 
@@ -219,8 +227,10 @@ normalize newlines when reopening it.
 
 ## Testing
 
-Run from this checkout with uv, network access and reviewed App source beside it.
-uv needs arm64 Python 3.11 or permission to download it. Set `FONTLAB_SCRATCH` to a writable external-drive folder first; App, Pens and Fontport install externally for isolated batch children.
+Run from this checkout with uv, network access and sibling App, Pens and Fly
+checkouts. uv needs arm64 Python 3.11 or permission to download it. Set
+`FONTLAB_SCRATCH` to a writable external-drive folder. The test environment
+installs App, Pens and Fontport so isolated batch children can import Fontport.
 
 ```sh
 : "${FONTLAB_SCRATCH:?Set FONTLAB_SCRATCH to a writable external-drive folder}"
@@ -242,7 +252,9 @@ fontport_check python -B -m pytest -p no:cacheprovider -q -k 'readme or docs_whe
 fontport_check ruff check --no-cache src tests
 ```
 
-These commands run offline tests and lint. Optional compilation needs ufo2ft. `./test.sh` uses `uv run --no-project` with local App and Pens checkouts.
+These commands run offline tests and lint. Optional compilation needs
+`ufo2ft>=3.9.1` in the test environment. `./test.sh` uses the sibling App
+checkout or `FONTLABAPP_DIR`, installs sibling Pens and uses sibling Fly source.
 
 Offline tests are not native proof. Native work needs installed artifacts,
 owned fixtures, import-origin checks and Apply/Undo/Redo/save/reopen comparisons
@@ -261,7 +273,7 @@ Apache License 2.0; see [LICENSE](LICENSE). Dependencies retain their own licenc
 
 `src/` contains the public package and native adapters; `tests/` has offline contracts; `tests/native_drivers/`, `examples/` and `src_docs/md/guides/` hold owned-host drivers and usage. FontLab UI editors belong in App.
 
-Use the explicit arm64 Python 3.11 `fontport_check` recipe in README, with a matching App checkout. `./test.sh` accepts `FONTLABAPP_DIR`, otherwise uses sibling App, and runs pytest with defcon, fontParts, fontPens, fontTools and ufoLib2.
+Use the arm64 Python 3.11 test recipe above for the source checks.
 
 The docs use fly-january 0.4.0 or later (remote theme assets) for the FontLab menu and footer. Run these commands from the repository root to rebuild `docs/` with the locked Python 3.13 environment.
 
@@ -270,4 +282,5 @@ uv venv --python 3.13 .docs-venv
 . .docs-venv/bin/activate
 uv pip install --require-hashes -r src_docs/requirements.txt
 sh src_docs/build.sh
+python -m unittest discover -s tests_docs -v
 ```

@@ -4,6 +4,7 @@ this_file: TODO.md
 
 - [ ] Compare UFO feature edits and batch recipes in Fontport, App and Scriptmix. Check exact source, literal U+2029, unchanged inputs, Undo/Redo and reopen.
 - [ ] Test the recipe workbench from two clean installations. Check No Font mode, path containment, cancellation, read retries, both close signals, worker cleanup and reopened outputs.
+- [ ] Confirm recipe workbench graph and review records, integration, and exact-commit documentation CI and output parity.
 - [ ] Issue 271. Confirm cohort review and hook results, then test the released installer on macOS and Windows under the native lock.
 - [ ] Issue 254. Check every Instamix route with outdated Pens and without uv. Verify the installed version and import FONTGATE_NODE_TYPES in FontLab.
 - [ ] Compare glyph_summaries Unicode values for layers and packages in the released build. Time TMetrics typing on the same font.
@@ -35,3 +36,5 @@ this_file: TODO.md
 - [ ] Test installed kerning edits on a noncurrent master and fractional pairs on every master through Undo/Redo and reopen (fontlab/fl#8639 and fontlab/fl#8640).
 - [ ] Open a fresh Plum copy with Light current. Check the editor names Regular as the default write target.
 - [ ] Test structured features and packageLib through history and reopen. Keep refusals for arbitrary text, binary values and dates.
+- [ ] Verify the release documentation’s generated output and source commit in CI. Check navigation, search and readability in the light theme.
+- [ ] Verify the live site after the owner authorizes publication and lifts the private Pages hold.

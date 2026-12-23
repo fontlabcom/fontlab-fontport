@@ -19,20 +19,19 @@ is unavailable and is exposed as a capability flag rather than emulated.
 | Package                    | Purpose                                                                                                                                                                                                            |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | fontParts >=1.1.1,\<1.2    | Real FontParts objects; dispatcher compatibility tested against 1.1.1                                                                                                                                              |
-| defcon 0.12+               | Live glyph objects, change notifications and rollback snapshots                                                                                                                                                    |
-| fontlab-python-pens        | Zero-dependency fontTools-compatible pen protocol for FontLab layers and elements; the FontGate point pen and reader (Issue 235). Unpublished: resolved from the sibling checkout, unpinned (untagged dev version) |
-| fontTools                  | Point/segment pen protocols, geometry and UFO tools                                                                                                                                                                |
-| fontPens                   | Existing composable pen algorithms                                                                                                                                                                                 |
-| ufoLib2                    | UFO3 interchange and persistence                                                                                                                                                                                   |
+| defcon >=0.12,\<1               | Live glyph objects, change notifications and rollback snapshots                                                                                                                                                    |
+| fontlab-python-pens >=1.0.0 | FontGate point pen and reader. Development uses the sibling checkout. |
+| fontTools >=4.59           | Point/segment pen protocols, geometry and UFO tools                                                                                                                                                                |
+| fontPens >=0.2.4           | Existing composable pen algorithms                                                                                                                                                                                 |
+| ufoLib2 >=0.18             | UFO3 interchange and persistence                                                                                                                                                                                   |
 | hatchling / hatch-vcs      | Packaging and Git-derived versions                                                                                                                                                                                 |
 | pytest / pytest-cov        | Development verification                                                                                                                                                                                           |
-| ufo2ft (`fontbuild` extra) | Optional external TTF compilation of the selected UFO geometry export                                                                                                                                              |
+| ufo2ft >=3.9.1 (`fontbuild` extra) | Optional external TTF compilation of the selected UFO geometry export                                                                                                                                              |
 
 FontParts also installs booleanOperations and fontMath; defcon is a direct
 dependency because the live environment imports it explicitly. No
 vendor UI source, proprietary native source or research corpus is distributed.
-Tested dependency versions: see "Lock and test commands" below; native use requires Python
-3.11 packages for the architecture used by FontLab.
+Native use requires Python 3.11 packages for FontLab’s architecture.
 
 No new mandatory dependency was added for the X3 integration. Designspace,
 transform pens and structured info validation use the already-required
@@ -65,24 +64,20 @@ The UI modules and active-font feature helper implementation live in
 `fontlabapp.fontui`. App's optional `fontport = ["fontlab-fontport"]` extra
 supplies their FontParts stack; neither package has a hard dependency cycle.
 The AST tests enforce the allowed paths and lazy optional imports.
-Versions still come from real hatch-vcs ancestry. The 1.2.0 release floor
-requires the canonical App layout; it does not establish registry availability
-or native acceptance.
+Versions still come from real hatch-vcs ancestry. The App floor requires the canonical App layout.
 App imports Fontport only lazily, in its `fontlabapp.fontui` FontParts editors
 behind the `fontlab-fontlabapp[fontport]` extra (issue 201); Fontport adds no
-duplicated fallback or Glyport dependency. App is not published, so
-`[tool.uv.sources]` resolves it from the sibling `../fontlab-fontlabapp`
-checkout. Use the reviewed candidate wheel or source; never set SCM
+duplicated fallback or Glyport dependency. `[tool.uv.sources]` resolves App
+from the sibling `../fontlab-fontlabapp` checkout. Use the reviewed candidate wheel or source; never set SCM
 pretend-version variables to satisfy the dependency.
 
 ## Lock and test commands
 
-`uv.lock` is not refreshed: it has no `fontlab-fontlabapp` entry. A lock that
-resolves App would point at a local path or registry, so a relock needs the
-owner's agreement. Until then explicit `--no-project` source checks and ordinary
-artifact installation are the development routes; `sh test.sh`, frozen sync and
-`uv run --extra test` do not establish the current closure. From this checkout,
-with reviewed App source beside it, clear every inherited version fabrication:
+`uv.lock` records editable sources for sibling App and Pens. Confirm the
+owner’s intended source before changing that lock. The prescribed
+`--no-project` checks use sibling App, Pens and Fly. Ordinary artifact
+installation has a separate check. Clear inherited version overrides before
+running the source checks.
 
 ```bash
 : "${FONTLAB_SCRATCH:?Set FONTLAB_SCRATCH to a writable external-drive folder}"
@@ -105,10 +100,10 @@ fontport_check ruff check --no-cache src tests
 ```
 
 For an ordinary install into a disposable external Python 3.11 arm64 environment,
-provide the reviewed Fontport wheel (add the App wheel for native integration):
+provide reviewed Pens and Fontport wheels. Add App for native integration.
 
 ```bash
-uv pip install --no-config --python "$CHECK_ENV/bin/python" "$APP_WHEEL" "$FONTPORT_WHEEL"
+uv pip install --no-config --python "$CHECK_ENV/bin/python" "$PENS_WHEEL" "$APP_WHEEL" "$FONTPORT_WHEEL"
 ```
 
 Set those paths to the external environment and reviewed artifacts. Normal

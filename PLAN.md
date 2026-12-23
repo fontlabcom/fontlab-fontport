@@ -12,6 +12,7 @@ Use focused checks during implementation. Keep source review, ordinary installed
 
 - Reconcile UFO feature source and batch-recipe behavior across the three packages. Qualify the exact feature-source integration from matching artifacts through native history and saved/reopened files. Literal U+2029 editing needs its own successful round trip.
 - Check recipe-only No Font operation, explicit external Python selection, case/Unicode containment and no-overwrite checks. Keep complete inputs and independently verify reopened geometry and resources.
+- Confirm the recipe workbench’s post-change graph and review records, integration, and exact-commit documentation CI and generated-output parity.
 - Test matching recipe workbench archives in two fresh prefixes, then exercise the actual consumer, history, Undo/Redo and reopen. Check separate editor and panel close acknowledgements, terminal child/stdout/scratch cleanup, active-window isolation, dispatch/scheduling retries, the existing read budget and the first-EAGAIN stop without losing the next poll's data.
 
 ## Releases and installed consumers
@@ -22,6 +23,11 @@ Use focused checks during implementation. Keep source review, ordinary installed
 - Issue 255 needs explicit D43 recovery and admission for released FontLab checks. Install matching Fly >=1.3 separately. Exercise generated startup recipes, all three Scripts report windows and the original UFO/UI/history/reopen workflows. Preserve open documents.
 - The existing lock selects the sibling editable App and the declared floor is 1.2.0. Confirm the reviewed App release and the owner’s intended lock source before refreshing the optional integration metadata.
 - Qualify the lint repair and portability/licence changes against whole-current-App behavior, default resolution and genuine final wheel/sdist cohorts. Inspect payloads, licences and privacy, install into clean prefixes, and run extracted tests. Preserve default editing/save behavior and opt-in strict history/persistence.
+
+## Documentation release checks
+
+- Build the site from the release source. Verify the generated output and its source commit in CI, then check navigation, search and readability in the light theme.
+- Verify the live site only after the owner lifts the private Pages hold and authorizes publication.
 
 ## Native adapters and object lifetime
 
