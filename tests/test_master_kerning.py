@@ -4,7 +4,8 @@
 from types import SimpleNamespace
 
 from fontTools.designspaceLib import DesignSpaceDocument
-from test_designspace_io import two_master_font
+from test_designspace_io import document, two_master_font
+from test_native_kerning import MISSING_RIGHT, NativePairs
 from ufoLib2 import Font
 
 from fontlab_fontport.designspace_io import LOSSES, export_designspace
@@ -80,6 +81,72 @@ def test_session_when_backend_has_no_master_reader_then_nothing_recorded():
     for _ in session.steps():
         pass
     assert session.master_kerning == {}
+
+
+def test_export_when_master_groups_differ_then_pairs_use_their_own_groups(tmp_path):
+    package, _ = native_package()
+    tables = {name: NativePairs() for name in KERN}
+    package.kerning = lambda name="Bold": tables[name]
+    for name, table in tables.items():
+        table.groups = {name: (["A"], "KernLeft")}
+        table.pairs = {
+            ((name, "groupMode"), ("A", "glyphMode")): KERN[name],
+            MISSING_RIGHT: 56,
+        }
+    native = NativeFontBackend.__new__(NativeFontBackend)
+    native._package = lambda: package
+    backend = UFOBackend(two_master_font())
+    backend.get_master_kerning = native.get_master_kerning
+    backend.get_master_groups = native.get_master_groups
+    backend.get_kerning = native.get_kerning
+    backend.get_groups = native.get_groups
+    path, losses = export_designspace(
+        backend, tmp_path / "Demo.designspace", document()
+    )
+    for source in DesignSpaceDocument.fromfile(path).sources:
+        ufo = Font.open(tmp_path / source.filename)
+        key = f"public.kern1.{source.name}"
+        assert ufo.groups == {key: ["A"]}
+        assert dict(ufo.kerning) == {(key, "A"): KERN[source.name]}
+    omissions = [line for line in losses if "R_lslash" in line]
+    assert len(omissions) == 2, (
+        "one loss per master, even when the default is read twice"
+    )
+    for name in KERN:
+        assert any(
+            all(
+                field in line
+                for field in (name, "lslash", "glyphMode", "groupMode", "56")
+            )
+            for line in omissions
+        )
+
+
+def test_session_reports_omissions_from_backend_without_snapshot():
+    backend = UFOBackend(two_master_font())
+    missing = SimpleNamespace(
+        master="Light",
+        left="A",
+        left_mode="glyphMode",
+        right="R_missing",
+        right_mode="groupMode",
+        value=0,
+    )
+    backend.get_unresolved_kerning = lambda: (missing,)
+    session = ExportSession(backend)
+    list(session.steps())
+    assert len(session.losses) == 1 and "R_missing" in session.losses[0]
+
+
+def test_session_omits_dangling_pairs_when_only_shared_groups_are_available():
+    backend = MasterBackend(two_master_font())
+    backend.get_master_kerning = lambda name: (
+        {("A", "A"): -10, ("A", "public.kern2.Absent"): -5} if name == "Bold" else None
+    )
+    session = ExportSession(backend)
+    list(session.steps())
+    assert session.master_kerning["Bold"] == {("A", "A"): -10}
+    assert any("Bold" in line and "Absent" in line for line in session.losses)
 
 
 def test_export_when_masters_differ_then_each_ufo_has_its_own_kerning(tmp_path):

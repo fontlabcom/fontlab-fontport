@@ -120,6 +120,9 @@ the explicit destination in the Fontport handle.
   from absence; removing an exception restores fallback. Native integer/zero
   Undo/Redo and VFJ checkpoints exist. Fractional values refuse because native
   Redo rounds them; keys also have host name restrictions.
+  Font-level groups and pairs use the default master. Select it to edit groups.
+  `font.kerning.unresolved()` lists pairs omitted because a group is missing.
+  Delete pairs explicitly or edit the snapshot returned by `get_kerning()`.
 - Features use VFJ-canonical source: `font.features.get_blocks()` and
   `set_blocks({"prefix": text, "features": [(tag, code)]})`. Arbitrary changing
   whole-text replacement is unsupported. `FeatureEdit` stages text for compatible
@@ -195,7 +198,7 @@ compatibility in Glyport, and FontParts/UFO code in Fontport.
 | `ufo_features`                                                           | Exact UFO feature source slices and checked structured staging                                                                                                                                                                                     |
 | `interchange`, `export`, `paths`, `deploy`                               | UFO sessions, selected export, absolute paths and startup launcher                                                                                                                                                                                 |
 | `recipe`, `recipes`, `operations`, `batch`, `designspace`, `glyphrun`    | Affine recipes, batch, axis inspection and sequence layout                                                                                                                                                                                         |
-| `designspace_io`, `native_import`                                        | `export_designspace(backend, "Font.designspace")`: axes, sources, instances and one UFO per master (per-master kerning; no rules or per-master groups); `import_designspace(path)` / `import_ufo_native(path)` open them through the native opener |
+| `designspace_io`, `native_import`                                        | `export_designspace(backend, "Font.designspace")`: axes, sources, instances and one UFO per master (per-master groups and kerning, no rules); `import_designspace(path)` / `import_ufo_native(path)` open them through the native opener           |
 | `ui/`, `feature_blocks`                                                  | UI tombstone (editors moved to `fontlabapp.fontui`) and deprecated lazy feature forwarder                                                                                                                                                          |
 | `testing`, `testing_exclusions`                                          | Upstream FontParts yardstick and named exclusions                                                                                                                                                                                                  |
 

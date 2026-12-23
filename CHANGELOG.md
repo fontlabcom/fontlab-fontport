@@ -4,6 +4,8 @@ this_file: CHANGELOG.md
 
 ## Unreleased
 
+- Native kerning writes now check the original pairs and refuse stale edits. A plain mapping can no longer delete pairs by omission. Use the returned snapshot or delete explicitly.
+- Font-level groups follow the default master. DesignSpace exports each master's own groups and pairs. Export losses and bulk copy or scaling warnings identify skipped pairs, including each side's glyph or group mode.
 - Native kerning reads and UFO export now omit only pairs with unmapped groups. Use `font.kerning.unresolved()` to inspect them. Edits preserve those pairs and refuse new explicit zeros when scaling would change them.
 - Clarified FontLab 9.1 requirements, moved native readback checks into the guides and removed obsolete delivery tasks.
 - The documentation uses fly-january 0.4.0 or later (remote theme assets).

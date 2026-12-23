@@ -79,6 +79,17 @@ def test_write_when_source_has_no_layer_then_refused_and_nothing_written(tmp_pat
     assert list(tmp_path.iterdir()) == []
 
 
+def test_write_when_second_source_has_dangling_group_then_refuse_before_output(
+    tmp_path,
+):
+    pairs = {"Bold": {("A", "public.kern2.Absent"): -5}}
+    with pytest.raises(ValueError, match="Absent"):
+        write_designspace(
+            two_master_font(), document(), tmp_path / "Demo.designspace", pairs
+        )
+    assert list(tmp_path.iterdir()) == []
+
+
 def test_write_when_no_sources_then_refused(tmp_path):
     with pytest.raises(ValueError, match="no sources"):
         write_designspace(Font(), DesignSpaceDocument(), tmp_path / "x.designspace")

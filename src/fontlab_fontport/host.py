@@ -774,8 +774,21 @@ class NativeFontBackend:
 
     def get_groups(self) -> dict[str, tuple[str, ...]]:
         from .native_groups import read_groups
+        from .native_kerning import target_master
 
-        return read_groups(self._package())[0]
+        package = self._package()
+        master = target_master(package)
+        kerning = package.kerning(master) if master is not None else package.kerning()
+        return read_groups(package, kerning=kerning)[0]
+
+    def get_master_groups(self, name: str) -> dict[str, tuple[str, ...]] | None:
+        """Return the groups used by this master's pairs, or None for other layers."""
+        from .native_groups import read_groups
+
+        package = self._package()
+        if name not in package.masters:
+            return None
+        return read_groups(package, kerning=package.kerning(name))[0]
 
     def set_groups(
         self,
@@ -785,9 +798,17 @@ class NativeFontBackend:
         require_persistence: bool = False,
     ) -> None:
         from .native_groups import write_groups
+        from .native_kerning import target_master
 
+        package = self._package()
+        master = target_master(package)
+        if master is not None and getattr(package, "master", None) != master:
+            raise UnsupportedCapability(
+                "groups.master",
+                f"Select the default master {master} before editing groups",
+            )
         write_groups(
-            self._package(), values, undo_name, require_persistence=require_persistence
+            package, values, undo_name, require_persistence=require_persistence
         )
 
     def save(

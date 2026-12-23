@@ -24,7 +24,7 @@ the guarded FontParts API. Do not keep/use native wrappers after closure.
 | Optional absent metric          | None raises `UnsupportedCapability('info.<field>.absent', ...)`, before any assignment/checkpoint; no zero is written. Concrete native master doubles do not encode absence. C4 unset-metric phases                                                                                                                                                                                                                                                                                                                    |
 | Unicode native classes          | Changing mappings containing Unicode class names raise `groups.unicodeNames` before native construction/write/history. Existing identical mappings remain no-ops. C4 unicode-class phases                                                                                                                                                                                                                                                                                                                              |
 | Divergent both-sided classes    | One native class has one membership array. Divergent public.kern1/kern2 projections of that same native group raise `groups.divergentBothSides` during planning, before writes/checkpoints. C4 both-sided phases require a real KernBothSide fixture; a missing prerequisite is a failed native acceptance check                                                                                                                                                                                                       |
-| Legacy native group flags / VFJ | `require_persistence=True` is opt-in; the default False preserves v1.0.0 editing/save. Font-global groups not in FeaClassGroupMode cause changing group mappings and VFJ saves to refuse before writes/history. Ordinary feature/current-master groups remain editable. Explicit False opts into the old route. C4 creates an owned legacy-mode fixture, verifies group-write/save refusal and file absence, then removes it before structured setter checks. Original FontLab flag loss still needs an upstream issue |
+| Legacy native group flags / VFJ | `require_persistence=True` is opt-in; the default False preserves v1.0.0 editing/save. Font-global groups not in FeaClassGroupMode cause changing group mappings and VFJ saves to refuse before writes/history. Select the default master for group edits. Explicit False opts into the old route. C4 creates an owned legacy-mode fixture, verifies group-write/save refusal and file absence, then removes it before structured setter checks. Original FontLab flag loss still needs an upstream issue |
 | Fractional native kerning       | Any changing operation involving current/requested fractional kerning raises `kerning.fractionalHistory` before writes/history. An identical fractional snapshot remains a no-op. C4 fractional-kerning phases                                                                                                                                                                                                                                                                                                         |
 | Fractional native anchors       | `_stage_source` refuses as `glyph.anchor.precision` before import/native staging or target writes. A rejected live edit restores the accepted defcon model. C4 glyph/fractional-anchor phases                                                                                                                                                                                                                                                                                                                          |
 | Non-ASCII glyph names           | `glyph.name.unicodeVfj` refuses before native create/rename/geometry writes. No speculative encoding conversion. C4 glyph/unicode-name phases                                                                                                                                                                                                                                                                                                                                                                          |
@@ -68,12 +68,35 @@ write_supported=False, rather than advertising the nonpersistent setter.
 
 ## Named native limits and lib keys
 
+FontLab resolves a pair against the groups in that master's own kerning
+table. In `Proteus/common/model/flpackage.cpp:14532–14535,18284–18287`,
+`kerning(name)` selects the named master's table and an omitted name uses
+the current key master. In `FontGate/opentype/layout_kerning.cpp:900–936`,
+lookup checks that table's `glyphGroupsData`. Shared-class mode copies
+groups from the source master, normally the default, into the other tables
+(`Proteus/common/model/flpackage.cpp:18239–18281`).
+
+Fontport reads `font.groups`, `font.kerning` and `font.kerning.unresolved()`
+from the default master. Select that master before editing groups because
+the native group editor acts on the current master. The lower-level
+`read_kerning(package)` and `read_unresolved_kerning(package)` follow
+FontLab's current master unless you pass a master name.
+
+For a native batch, edit the dictionary returned by `backend.get_kerning()`
+and pass it back to `backend.set_kerning()`. It remembers which pairs you
+read. If a pair appears or becomes resolvable before the write, Fontport
+names the conflict and refuses the stale edit. A plain dictionary cannot
+authorize a deletion by omission. Use `del font.kerning[left, right]` or
+`font.kerning.clear()` for an explicit deletion.
+
 Native kerning reads omit pairs with an unmapped group on either side.
 `font.kerning.unresolved()` lists them for the default master. Editing or
 clearing the visible pairs leaves the omitted pairs in place. Setting a new
 explicit zero requires scaling every pair on the target master, so Fontport
 refuses that operation before changing anything and names the affected pairs.
 Fractional history checks still include omitted pairs on every master.
+`scaleBy()`, `asDict()` and `target.kerning.update(source.kerning)` issue
+a `RuntimeWarning` listing any source pairs they skip.
 
 Writing a dangling glyph or group reference raises `kerning.danglingNames`.
 MCP's own group creation resolves actual flGlyph objects before its command

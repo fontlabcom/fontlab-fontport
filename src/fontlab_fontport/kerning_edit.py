@@ -8,7 +8,7 @@ from fontParts.base.normalizers import normalizeKerningKey
 from fontTools.ufoLib.kerning import lookupKerningValue
 
 from .groups import PREFIXES, stage_groups
-from .kerning import Pair, stage_kerning
+from .kerning import KerningSnapshot, Pair, stage_kerning
 
 
 def inspect_kerning(pairs: Mapping, groups: Mapping, pair: Pair) -> dict[str, Any]:
@@ -32,7 +32,10 @@ def edit_kerning(
     glyphs: Iterable[str],
 ) -> dict[Pair, int | float]:
     """Stage Apply/Delete; only Apply requires existing glyph or group keys."""
-    values = stage_kerning(pairs)
+    staged = stage_kerning(pairs)
+    values = (
+        pairs.copy() if isinstance(pairs, KerningSnapshot) else KerningSnapshot(staged)
+    )
     pair = normalizeKerningKey(pair)
     if action == "delete":
         del values[pair]

@@ -234,12 +234,12 @@ class SiteTests(unittest.TestCase):
             "src_docs/md/guides/FONTPARTS-COVERAGE.md": "67fdc24300b2bb9e36de30662b58c8b76de0c47c774a3c784ab97c38fca7f31f",
             "src_docs/md/guides/INTEGRATION.md": "f3a363e160e0b0e1485f9cbcd1305f3aaabad796407a9c976108dbeb095bec84",
             "src_docs/md/guides/LIVE-PEN-RECIPES.md": "98402a015e11e5d943545bc6ae9104096286dc7b5c0bd347becc7c214a775e32",
-            "src_docs/md/guides/NATIVE-BOUNDARIES.md": "d52dab7cac8f6b285d44346b94e4091f090db544ad956e24805e2fd19996b654",
+            "src_docs/md/guides/NATIVE-BOUNDARIES.md": "cae385bec3d61e4a2ef8439fcc467982067824622d7897338c62af2be711a0b8",
             "src_docs/md/guides/NATIVE-FEATURES.md": "85f1ade066ddc07c3440655fd427a5819b24c0cfa0822d3a923fa199ba04b5a9",
             "src_docs/md/guides/ROUND10-NATIVE.md": "5e4e0d3359b30d9370a1d9dfc5c7bcc7540d86511171974a6efc16e17e1bec8c",
             "src_docs/md/guides/ROUND14-NATIVE.md": "160fe0aecb16ac3ec85213cc18cdc4a7c5be01fee6177915289319846060a7f2",
             "src_docs/md/guides/ROUND15-NATIVE.md": "ff5acf13dec3c6b8e1fb601723be5c567fb9bf6b3b5010fd75f9a4b2cacd55bf",
-            "src_docs/md/guides/UFO-INTERCHANGE.md": "ca49fa59e25e533cb5776f0d3154ad13849b505e2f397b83535d209c5ed6685f",
+            "src_docs/md/guides/UFO-INTERCHANGE.md": "ea90eea772a50908af26174dc5623f869ab1f34f99aa1eaa5694c00e19d2f1c2",
         }
         for name, digest in expected.items():
             body = (ROOT / name).read_text().split("---\n", 2)[-1]

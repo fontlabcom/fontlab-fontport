@@ -13,6 +13,7 @@ from fontTools.ufoLib import validateFontInfoVersion3ValueForAttribute
 from ufoLib2 import Font
 
 from .errors import UnsupportedCapability
+from .groups import PREFIXES
 from .info import INFO_FIELDS, STEM_SNAP_FIELDS
 from .native_feature_split import split_history_text
 from .native_features import stage_blocks, text_from_blocks
@@ -22,11 +23,24 @@ BLOCKS_KEY = "org.fontlab.fontport.featureBlocks"
 NATIVE_LOSSES = (
     "Native hints, TT programs, masks, shape style/transforms and image data have no UFO equivalent in this adapter",
     "Native glyph/layer guidelines, colors and identifiers are not read by NativeFontBackend",
-    "Native axes, instances, brace layers and per-master groups/kerning are not preserved as a variable-font model; named layers are exported",
+    "A single UFO carries named layers and the default master's groups and kerning, without a variable-font model",
     "Only INFO_FIELDS have native accessors; all other UFO info fields remain absent",
     "Legacy group flags and kerning-class key glyphs are absent from the UFO groups mapping",
     "Font-level lib must be plist-compatible; foreign JSON null is refused on serialization, never silently removed",
 )
+
+
+def _dangling_pairs(pairs, groups):
+    return [
+        pair
+        for pair in pairs
+        if any(name.startswith(PREFIXES) and name not in groups for name in pair)
+    ]
+
+
+def require_kerning_groups(pairs, groups, master):
+    if missing := _dangling_pairs(pairs, groups):
+        raise ValueError(f"Kerning on {master} references unexported groups: {missing}")
 
 
 class ExportSession:
@@ -38,7 +52,28 @@ class ExportSession:
             self.font.layers.renameLayer(self.font.layers.defaultLayer.name, default)
         self.losses = list(NATIVE_LOSSES) if hasattr(backend, "font_id") else []
         self.master_kerning: dict[str, dict] = {}
+        self.master_groups: dict[str, dict] = {}
         self.complete = False
+
+    def _kerning(self, pairs, groups, master=None):
+        omitted = getattr(pairs, "unresolved", None)
+        reader = getattr(self.backend, "get_unresolved_kerning", None)
+        if omitted is None and reader:
+            omitted = reader() if master is None else reader(master)
+        for pair in omitted or ():
+            loss = (
+                f"Kerning on {pair.master}: omitted {pair.left} ({pair.left_mode}) "
+                f"{pair.right} ({pair.right_mode}) = {pair.value} (unmapped group)"
+            )
+            if loss not in self.losses:
+                self.losses.append(loss)
+        values = dict(pairs)
+        for pair in _dangling_pairs(values, groups):
+            self.losses.append(
+                f"Kerning on {master or self.font.layers.defaultLayer.name}: "
+                f"omitted {pair} = {values.pop(pair)} (unexported group)"
+            )
+        return values
 
     def steps(self):
         """Read all layers/glyphs, then each metadata family independently."""
@@ -66,7 +101,12 @@ class ExportSession:
                 self.losses.append(f"info.{attr}: {error}")
             yield {"kind": "info", "name": attr}
         for attr in ("groups", "kerning", "lib"):
-            value = deepcopy(getattr(self.backend, "get_" + attr)())
+            value = getattr(self.backend, "get_" + attr)()
+            value = (
+                self._kerning(value, self.font.groups)
+                if attr == "kerning"
+                else deepcopy(value)
+            )
             if attr == "lib":
                 from .fontdata import stage_lib
 
@@ -79,10 +119,16 @@ class ExportSession:
             setattr(self.font, attr, value)
             yield {"kind": attr}
         reader = getattr(self.backend, "get_master_kerning", None)
+        group_reader = getattr(self.backend, "get_master_groups", None)
         for name in self.backend.layer_names() if reader else ():
             pairs = reader(name)
             if pairs is not None:
-                self.master_kerning[name] = deepcopy(pairs)
+                groups = group_reader(name) if group_reader else None
+                if groups is not None:
+                    self.master_groups[name] = deepcopy(groups)
+                else:
+                    groups = self.font.groups
+                self.master_kerning[name] = self._kerning(pairs, groups, name)
                 yield {"kind": "masterKerning", "name": name}
         if hasattr(self.backend, "font_id") and hasattr(
             self.backend, "get_feature_blocks"
@@ -107,6 +153,9 @@ class ExportSession:
             raise ValueError("Whole-font destination requires .ufo")
         if target.exists():
             raise FileExistsError(target)
+        require_kerning_groups(
+            self.font.kerning, self.font.groups, self.font.layers.defaultLayer.name
+        )
         self.font.save(target)
         return target
 

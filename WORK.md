@@ -2,6 +2,16 @@
 this_file: WORK.md
 ---
 
+## 2026-12-23 — Issue 280 T22 kerning review
+
+The [native guide](src_docs/md/guides/NATIVE-BOUNDARIES.md) records the C++ group lookup and synchronization paths. The setter used by the fake follows `pyfontgate/fgkerning.cxx:741–746,765–771` and `FontGate/opentype/layout_kerning.h:460–463`. Zero erases a pair and an absent erase is harmless in `FontGate/opentype/layout_kerning.cpp:1019–1024,1061–1064`.
+
+Regression tests reproduced stale deletion after group repair, pair insertion and a raw identity change that retained the same public name and value. Writes compare the original visible table and native keys before history. Plain dictionaries cannot authorize implicit deletion. Copy or edit a snapshot to retain its original read. Converting it to a plain dictionary discards its omission report.
+
+The offline fixture replay matched 17,796 resolved pairs and 14 omissions. Reopened all nine master UFOs and compared their group and kerning tables. Repairing a missing group before a stale write named the two affected default-master pairs and preserved every raw value. This used native doubles with the fixture's kerning data. No live FontLab, Undo/Redo or VFJ save checks.
+
+The unchanged `./test.sh` ran in a temporary copy because editable builds write into the sibling checkouts. Baseline 5,158 passed and one skipped. After review 5,175 passed and one skipped. The compiler test passed separately with ufo2ft. Changed modules reached 90–100% coverage. Ruff, the strict documentation build and all 37 documentation tests passed.
+
 ## 2026-12-23 — Issue 280 T22 kerning
 
 The regression tests first reproduced the missing-group refusal and a separate case where the current master's groups masked a missing default-master group. Reads and write preflight now use the selected master's own groups. The public report is `font.kerning.unresolved(master=None)`. The lower-level `read_unresolved_kerning(package, master=None)` follows the current master when called without a name.

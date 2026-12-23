@@ -6,7 +6,7 @@ from typing import Any
 
 from .errors import UnsupportedCapability
 from .groups import PREFIXES, _text
-from .kerning import Pair, UnresolvedKerningPair, stage_kerning
+from .kerning import KerningSnapshot, Pair, UnresolvedKerningPair, stage_kerning
 from .native_groups import read_groups
 
 
@@ -46,16 +46,24 @@ def _read(
                 native.right.id,
                 master or getattr(package, "master", None),
                 value,
+                native.left.mode,
+                native.right.mode,
             )
     return stage_kerning(values), keys, unresolved, routes
 
 
-def read_kerning(package: Any, master: str | None = None) -> dict[Pair, int | float]:
+def read_kerning(package: Any, master: str | None = None) -> KerningSnapshot:
     """Read resolved explicit pairs from items(), preserving zero and fractions.
 
     ``master`` selects ``flPackage.kerning(master)``; None is the current master.
     """
-    return _read(package, master)[0]
+    values, keys, unresolved, _ = _read(package, master)
+    return KerningSnapshot(
+        values,
+        master or getattr(package, "master", None),
+        tuple(unresolved.values()),
+        keys,
+    )
 
 
 def read_unresolved_kerning(
@@ -105,8 +113,8 @@ def _check_other_masters(package: Any, target: str | None) -> None:
                 "kerning.fractionalHistory",
                 f"Kerning on {name}: {error}; no changes applied.",
             ) from error
-        for left, right, _, value in unresolved.values():
-            _check_history_value(name, (left, right), value)
+        for item in unresolved.values():
+            _check_history_value(name, (item.left, item.right), item.value)
         for pair, value in values.items():
             if value != int(value):
                 _refuse_fraction(name, pair, value)
@@ -136,6 +144,34 @@ def _native_pair(package: Any, pair: Pair, routes: dict) -> tuple:
     return tuple(key)
 
 
+def _check_snapshot(
+    values: Mapping, current: dict, existing: dict, master: str | None
+) -> None:
+    """Only a pair visible in the caller's original table may be deleted."""
+    if isinstance(values, KerningSnapshot):
+        if values.master is not None and values.master != master:
+            raise UnsupportedCapability(
+                "kerning.stale",
+                f"Read master {values.master}, write target is {master}",
+            )
+        changed = {pair for pair, _ in values.original.items() ^ current.items()}
+        if values.native_keys is not None:
+            changed.update(
+                pair
+                for pair, key in existing.items()
+                if values.native_keys.get(pair) != key
+            )
+    else:
+        changed = current.keys() - values.keys()
+    if changed:
+        names = ", ".join(f"{left} {right}" for left, right in sorted(changed))
+        raise UnsupportedCapability(
+            "kerning.stale",
+            f"Kerning on {master or 'current master'} changed or was omitted: {names}. "
+            "Read the pairs again and edit the returned snapshot. No changes applied.",
+        )
+
+
 def write_kerning(package: Any, values: Mapping, undo_name: str) -> None:
     """Replace resolved explicit pairs after preflight, with first Undo/Redo.
 
@@ -154,8 +190,8 @@ def write_kerning(package: Any, values: Mapping, undo_name: str) -> None:
     if staged == current:
         return
     master = target or getattr(package, "master", None)
-    for left, right, _, value in unresolved.values():
-        _check_history_value(master, (left, right), value)
+    for item in unresolved.values():
+        _check_history_value(master, (item.left, item.right), item.value)
     for pair, value in (*current.items(), *staged.items()):
         _check_history_value(master, pair, value)
     new_zeros = [
@@ -168,6 +204,7 @@ def write_kerning(package: Any, values: Mapping, undo_name: str) -> None:
             f"Setting zero would scale unresolved pairs on {master or 'current master'}: "
             f"{names}. No changes applied.",
         )
+    _check_snapshot(values, current, existing, master)
     import fontlab
 
     native = package.kerning() if target is None else package.kerning(target)
