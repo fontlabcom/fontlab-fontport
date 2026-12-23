@@ -2,6 +2,10 @@
 this_file: CHANGELOG.md
 ---
 
+## Unreleased
+
+- Reading the layer list no longer fills the memory of FontLab. FontLab 9.2 never releases the objects and strings that `flGlyph.layers` and `flLayer.name` return (Fontlab/fl#8772); one tool window left up to 180 MB behind. The names now come from FontGate, and `font.layerOrder` reads the font once instead of up to 16 times.
+
 ## 1.2.20 — 2026-12-23
 
 - UFO and DesignSpace exports list each omitted kerning pair once.

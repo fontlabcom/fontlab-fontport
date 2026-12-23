@@ -198,7 +198,11 @@ class NativeFontBackend:
 
     def has_layer(self, name: str) -> bool:
         package = self._package()
-        return name in package.masters or name in self.layer_names()
+        return name in package.masters or any(
+            layer.name == name
+            for native in package.fgPackage
+            for layer in native.layers
+        )
 
     def capabilities(self) -> dict:
         """Static capability metadata; valid after the document has closed."""
@@ -217,13 +221,18 @@ class NativeFontBackend:
         return package, glyph, target
 
     def layer_names(self) -> tuple[str, ...]:
+        """The masters, then every other layer of any glyph.
+
+        The names come from FontGate layers. FontLab 9.2 never releases an object or
+        string that ``flGlyph.layers`` and ``flLayer.name`` return, so reading them for
+        a whole font leaves some 30 MB behind each time. FontGate shows a layer that a
+        script adds after ``flGlyph.update()``, which ends every edit.
+        """
         package = self._package()
-        names = list(package.masters)
+        names = dict.fromkeys(package.masters)
         for native in package.fgPackage:
-            glyph = package.findName(native.name)
-            for layer in glyph.layers:
-                if layer.name not in names:
-                    names.append(layer.name)
+            for layer in native.layers:
+                names.setdefault(layer.name)
         return tuple(names)
 
     def default_layer(self) -> str:

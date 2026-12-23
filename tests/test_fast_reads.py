@@ -117,6 +117,15 @@ def test_contains_when_backend_lacks_has_glyph_then_falls_back_to_keys():
     assert ("glyph_names", "public.default") in backend.calls
 
 
+def test_layer_order_when_read_then_one_scan_of_the_font(monkeypatch):
+    # FontParts asked every layer whether it still exists; each asked the whole font.
+    backend = UFOBackend(ufo_font())
+    font, scans, read = RFont(backend), [], backend.layer_names
+    monkeypatch.setattr(backend, "layer_names", lambda: scans.append(1) or read())
+    assert font.layerOrder == ("public.default", "background")
+    assert len(scans) == 1, f"layerOrder scanned the font {len(scans)} times"
+
+
 def test_default_layer_when_resolved_twice_then_same_cached_layer():
     font = RFont(UFOBackend(ufo_font()))
     assert font.defaultLayer is font.defaultLayer
