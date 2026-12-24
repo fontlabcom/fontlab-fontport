@@ -2,10 +2,26 @@
 this_file: CHANGELOG.md
 ---
 
-## Unreleased
+## 1.2.23 — 2026-12-24
+
+### Fixed
+
+- Layers with a location in the name, such as `Brace:wt=400`, keep their full name in `layer_names`, `has_layer` and exports. In 1.2.22 they had the short name `Brace`, and an export could stop with a `KeyError`. FontGate cuts the location off the name. When a glyph has a layer name that may be cut, Fontport now reads the layers of that glyph from FontLab.
+
+### Changed
+
+- The list of glyphs on a layer (`layer.keys()`, exports) comes from FontGate where its layer names are exact: names with a colon, and masters that occur once in the glyph. Reading it then leaves almost nothing behind in FontLab (Fontlab/fl#8772).
+- Both changes are tested with stand-ins for FontLab. They have not run in FontLab yet.
+- Documentation: README, TODO, PLAN and AGENTS describe the current state. The CI, GitHub release and PyPI checks for 1.2.20 are complete and removed from TODO.
+
+## 1.2.22 — 2026-12-24
 
 - Reading the layer list leaves almost no memory behind in FontLab. FontLab 9.2 never releases the objects and strings that `flGlyph.layers` and `flLayer.name` return (Fontlab/fl#8772); one tool window left up to 180 MB behind. The names now come from FontGate, and `font.layerOrder` reads the font once instead of up to 16 times.
-- The list of glyphs on a layer (`layer.keys()`, exports) also comes from FontGate and leaves nothing behind.
+- Known fault: layers with a location in the name lose the location. Fixed in 1.2.23.
+
+## 1.2.21 — 2026-12-23
+
+- Rebuilt documentation site. No change in the package.
 
 ## 1.2.20 — 2026-12-23
 

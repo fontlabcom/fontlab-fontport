@@ -12,27 +12,23 @@ Use focused checks during implementation. Keep source review, ordinary installed
 
 - Reconcile UFO feature source and batch-recipe behavior across the three packages. Qualify the exact feature-source integration from matching artifacts through native history and saved/reopened files. Literal U+2029 editing needs its own successful round trip.
 - Check recipe-only No Font operation, explicit external Python selection, case/Unicode containment and no-overwrite checks. Keep complete inputs and independently verify reopened geometry and resources.
-- Confirm the recipe workbench’s post-change graph and review records, integration, and exact-commit documentation CI and generated-output parity.
 - Test matching recipe workbench archives in two fresh prefixes, then exercise the actual consumer, history, Undo/Redo and reopen. Check separate editor and panel close acknowledgements, terminal child/stdout/scratch cleanup, active-window isolation, dispatch/scheduling retries, the existing read budget and the first-EAGAIN stop without losing the next poll's data.
+
+## Memory use in FontLab
+
+- FontLab 9.2 never frees the strings and objects that its getters return (fontlab/fl#8772). Layer names and the glyph list of a layer come from FontGate where the names are exact. Prove this on a real font with location layers. Then move the other whole-font reads, starting with `glyph_summaries`, only where a live comparison shows equal values.
 
 ## Releases and installed consumers
 
-- Verify CI for v1.2.20 and check the GitHub release and PyPI artifacts. The release workflow uses GitHub trusted publishing for PyPI.
-- Issue 271 still needs confirmation of the independent cohort review and required hooks, followed by serialized macOS/Windows installer checks. Preserve owner files through conflicts and partial failure.
-- Issue 254 needs the installed Pens floor checked on every supported Instamix route, including a stale sibling checkout and fallback without uv. Verify that compatible Pens supplies `FONTGATE_NODE_TYPES` and an older installation cannot silently satisfy `fontlab-python-pens>=1.0.0`.
-- With the released Fontport installed in FontLab 9, compare `glyph_summaries` Unicode values from layer targets with the package values and measure TMetrics typing on the same font.
-- Issue 255 needs explicit D43 recovery and admission for released FontLab checks. Install matching Fly >=1.3 separately. Exercise generated startup recipes, all three Scripts report windows and the original UFO/UI/history/reopen workflows. Preserve open documents.
-- The existing lock selects the sibling editable App and the declared floor is 1.2.0. Confirm the reviewed App release and the owner’s intended lock source before refreshing the optional integration metadata.
-- Qualify the lint repair and portability/licence changes against whole-current-App behavior, default resolution and genuine final wheel/sdist cohorts. Inspect payloads, licences and privacy, install into clean prefixes, and run extracted tests. Preserve default editing/save behavior and opt-in strict history/persistence.
-
-## Documentation release checks
-
-- Build the site from the release source. Verify the generated output and its source commit in CI, then check navigation, search and readability in the light theme.
-- Check the [published Fontport site](https://code.fontlab.com/fontlab-fontport/).
+- Publish the current version to PyPI after the live check of layer names. The release workflow uses GitHub trusted publishing.
+- Test the installer on macOS and Windows on every supported Instamix route, including an old Pens checkout next to it and no uv. An older Pens must not silently satisfy `fontlab-python-pens>=1.0.0`. Preserve owner files through conflicts and partial failure.
+- With released packages, exercise the generated startup recipes, the three report windows and the UFO, UI, history and reopen workflows. Preserve open documents.
+- `uv.lock` selects the App checkout next to this one and the declared floor is 1.2.0. Settle the intended lock source with the owner before you refresh the optional integration metadata.
+- Qualify the final wheel and sdist in clean environments with default dependencies: payload, licences, privacy and extracted tests. Keep default editing and saving, and keep strict history and persistence optional.
 
 ## Native adapters and object lifetime
 
-Issue 123 remains paused. Keep Issue 207 candidate reconciliation separate from canonical adoption. Issue 210 describes the future plugin split, Issue 211 retains follow-ups, and Issue 214 is the preparation catalogue.
+Issue 123 remains paused. Keep the reconciliation of the Issue 207 candidate separate from its adoption.
 
 - Reconcile Issue 207 with the current DesignSpace/UFO/fontParts boundary and preserve host data and origin guards. Qualify object lifetime, full-font history, failure paths and saved/reopened data through matching installed consumers.
 - F1 I1 needs native duplicate-owner checks in both orders using stored `fgFont.keys()` names. Measure whole-font enumeration cost before changing repeated lookups. Verify registered-record Unicode writes on noncurrent fonts through no-op, refusal, Apply, Undo, Redo and reopen, preserving native-global notes, lib and unrelated fields.

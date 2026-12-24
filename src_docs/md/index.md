@@ -26,11 +26,10 @@ FontLab supplies `fontlab`, `fontgate`, `fontpr` and PythonQt. Use packages
 built for FontLab’s Python 3.11 runtime and architecture. The owner manages editable
 installs into FontLab; do not run host install/uninstall commands yourself. Canonical editable sources may differ from this worktree.
 
-Standalone UFO and DesignSpace work uses the base package. Provide
-`fontlab-python-pens>=1.0.0` from a matching source checkout or wheel when
-the package index cannot supply it. The optional `fontlab` extra requires
+Standalone UFO and DesignSpace work uses the base package, which requires
+`fontlab-python-pens>=1.0.0`. The optional `fontlab` extra requires
 `fontlab-fontlabapp>=1.2.0` for native edit guards and the legacy feature
-forwarder. Provide App from a matching checkout or wheel as well.
+forwarder. Both are on PyPI.
 For development, `[tool.uv.sources]` and `uv.lock` select the sibling
 `../fontlab-python-pens` and `../fontlab-fontlabapp` checkouts.
 See [dependencies](https://github.com/fontlabcom/fontlab-fontport/blob/main/DEPENDENCIES.md) for package roles and version policy.
@@ -97,6 +96,14 @@ Native glyph/layer writes use App's canvas-history guard. In a Glyph window,
 change only shown glyphs; create new glyphs from the Font window. No-ops add no
 history. Unicode access uses registered font-owned records to avoid fgGlyph's
 note-mirror loss; native preservation/history qualification remains pending.
+
+`font.layerOrder` lists the masters, then every other layer of any glyph, with
+its full name: a layer with a location is `Brace:wt=400`, not `Brace`.
+`layer.keys()` lists the glyphs that have the layer. FontLab 9.2 keeps the
+memory of objects that Python reads from it
+([Fontlab/fl#8772](https://github.com/Fontlab/fl/issues/8772)), so Fontport reads
+these names from FontGate where they are exact. Read them once in a loop over
+many glyphs.
 
 `owns_document=True` closes and discards that document on close; use it only for
 owned documents. Existing documents are borrowed by default.

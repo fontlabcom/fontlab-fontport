@@ -2,21 +2,23 @@
 this_file: TODO.md
 ---
 
+- [ ] Publish to PyPI: PyPI and the GitHub releases have 1.2.20. Do not publish 1.2.22, which cuts the location off layer names.
+- [ ] In a fresh FontLab 9.2, compare `layer_names`, `glyph_names` and `has_layer` with `flGlyph.layers` for every glyph of a font that has layers with a location (`Brace:wt=400`), export that font, and measure the memory that stays behind.
+- [ ] Measure the memory of `glyph_summaries`, which still reads every glyph with `findName` and `findLayer` (fontlab/fl#8772). Compare its Unicode values for layers and packages, and time TMetrics typing on the same font.
+- [ ] Watch fontlab/fl#8772. When it is fixed, read layer names from FontLab again and remove the FontGate check.
+- [ ] Delete the `fontlab_fontport.ui` package, which only raises an `ImportError` with the new location, after a check for external callers.
 - [ ] Compare UFO feature edits and batch recipes in Fontport, App and Scriptmix. Check exact source, literal U+2029, unchanged inputs, Undo/Redo and reopen.
 - [ ] Test the recipe workbench from two clean installations. Check No Font mode, path containment, cancellation, read retries, both close signals, worker cleanup and reopened outputs.
-- [ ] Confirm recipe workbench graph and review records, integration, and exact-commit documentation CI and output parity.
-- [ ] Issue 271. Confirm cohort review and hook results, then test the released installer on macOS and Windows under the native lock.
-- [ ] Issue 254. Check every Instamix route with outdated Pens and without uv. Verify the installed version and import FONTGATE_NODE_TYPES in FontLab.
-- [ ] Compare glyph_summaries Unicode values for layers and packages in the released build. Time TMetrics typing on the same font.
-- [ ] Issue 255. After D43 recovery and admission, check Fly/App/Fontport paths, startup recipes, three report windows and UFO/UI history through reopen. Preserve open documents.
-- [ ] Confirm the App release and the owner’s choice of lock source before updating optional integration metadata.
-- [ ] Test clean wheel and sdist installs with default dependencies and current App. Audit files, privacy and licences, run extracted tests and compare default and strict saves.
+- [ ] Test the released installer on macOS and Windows, with outdated Pens and without uv. Check the installed versions, import `FONTGATE_NODE_TYPES` in FontLab, and check that owner files survive conflicts and partial failures.
+- [ ] Test clean wheel and sdist installs with default dependencies and the current App. Audit files, privacy and licences, run the extracted tests and compare default and strict saves.
+- [ ] Confirm the App release and the owner's choice of lock source before you update the optional integration metadata.
+- [ ] After the recovery and admission step of the owner's decision D43, check with the released packages the import paths, startup recipes, the three report windows and UFO/UI history through reopen. Preserve open documents.
 - [ ] Issue 207. Reconcile adapter ownership and origin checks. Test object lifetime, failures and whole-font history through reopen with matching consumers.
 - [ ] Time whole-font stored-name enumeration and check duplicate owners in both orders.
 - [ ] Test registered Unicode writes on noncurrent fonts, including no-ops and refusals. Compare notes, lib and unrelated data after Apply, Undo, Redo and reopen.
-- [ ] Check canvas history for glyphs, auxiliary layers and new glyphs. Verify wrong-owner, unreadable and off-thread refusals leave the font and history intact.
+- [ ] Check canvas history for glyphs, auxiliary layers and new glyphs. Verify that wrong-owner, unreadable and off-thread refusals leave the font and history intact.
 - [ ] Test all six App editors in FontLab. Check apply, cancel, callbacks, group and kerning order, refresh, close and deferred teardown.
-- [ ] Check active-font feature I/O rejects stale or inactive sources and missing references. Verify master restoration, Undo/Redo and VFJ reopen.
+- [ ] Check that active-font feature I/O rejects stale or inactive sources and missing references. Verify master restoration, Undo/Redo and VFJ reopen.
 - [ ] Check native document ownership, registration, selection, refresh, events, dirty state and save paths.
 - [ ] Check affine previews, source and instance axes, axis maps and batch UI scheduling.
 - [ ] Compare changed or unresolved FontParts cases with both native ledger columns on static, variable and non-Latin fonts.
@@ -24,7 +26,7 @@ this_file: TODO.md
 - [ ] Before extending contour writes, check transformed, shared, split and missing shapes and combined component edits. Compare coordinates, identity, transforms, order, names, flags and notes through history and reopen.
 - [ ] Reopen anchors at 10.5/20.25. Compare hints and TrueType data after an outline edit, Undo and reopen.
 - [ ] Recheck fontlab/fl#8638 with fractional points after switching between fonts with Round coordinates on and off.
-- [ ] Verify live Redo accepts 10.3999996 for 10.4 with 0.001 tolerance and rejects a 0.1 change.
+- [ ] Verify that live Redo accepts 10.3999996 for 10.4 with 0.001 tolerance and rejects a 0.1 change.
 - [ ] Review staged PNG and colour edits in full packages and ZIPs. Test rollback, conflicts, expired handles and writer limits.
 - [ ] Complete ImageSet and DataSet support. Preserve native resources when copying parentless glyphs.
 - [ ] Reopen multilayer UFOs with guidelines and images and test detached glyphs. Compare geometry, node types, references and metrics or document reviewed exclusions.
@@ -33,9 +35,6 @@ this_file: TODO.md
 - [ ] Compare Font Info with Typo 765/-235/200, hhea 965/-235/0 and Win 965/235. Decide whether to export or edit these eight metrics.
 - [ ] Verify integer unitsPerEm, optional metric clearing, name-record persistence, key-master fields and a single metadata Undo row in FontLab.
 - [ ] Check group-name limits, conflicting two-sided classes, dependent pairs and legacy and global groups after VFJ reopen.
-- [ ] Test installed kerning edits on a noncurrent master and fractional pairs on every master through Undo/Redo and reopen (fontlab/fl#8639 and fontlab/fl#8640).
-- [ ] Open a fresh Plum copy with Light current. Check the editor names Regular as the default write target.
+- [ ] Test installed kerning edits on a noncurrent master and fractional pairs on every master through Undo/Redo and reopen (fontlab/fl#8639 and fontlab/fl#8640). In a fresh Plum copy with Light current, the editor must name Regular as the default write target.
 - [ ] Test structured features and packageLib through history and reopen. Keep refusals for arbitrary text, binary values and dates.
-- [ ] Verify the release documentation’s generated output and source commit in CI. Check navigation, search and readability in the light theme.
-- [ ] Check the [published Fontport site](https://code.fontlab.com/fontlab-fontport/).
-- [ ] Verify CI, the GitHub release and the PyPI artifacts for v1.2.20.
+- [ ] After the next push, check the [published site](https://code.fontlab.com/fontlab-fontport/): content, navigation, search and readability in the light theme.

@@ -193,7 +193,8 @@ def native_backend():
                 return None
             return NS(isNull=False, advanceWidth=widths[name, layer])
 
-        return NS(findLayer=find_layer)
+        layers = [NS(name=layer) for glyph, layer in widths if glyph == name]
+        return NS(isNull=False, findLayer=find_layer, layers=layers)
 
     regular, aux = NS(name="Regular"), NS(name="aux")
     package = NS(
@@ -237,12 +238,70 @@ def test_native_summaries_when_master_or_layer_then_rows_and_names_agree():
         backend.glyph_summaries("missing")
 
 
-def test_glyph_names_when_read_then_no_native_glyph_is_looked_up():
-    """FontLab 9.2 never frees what ``findName`` and ``findLayer`` return (fl#8772)."""
-    backend, _ = native_backend()
-    backend._package().findName = None
-    assert backend.glyph_names("Regular") == ("A", "V")
-    assert backend.glyph_names("aux") == ("A",)
+def layered_backend(fontgate, fontlab):
+    """One glyph ``A``: its layer names in FontGate, and in FontLab (None: not to be read)."""
+    from types import SimpleNamespace as NS
+
+    from fontlab_fontport import host
+
+    def find_name(name):
+        assert fontlab is not None, "FontLab never frees what findName returns (fl#8772)"
+        return NS(isNull=False, layers=[NS(name=item) for item in fontlab])
+
+    package = NS(
+        masters=["Light", "Bold"],
+        fgPackage=[NS(name="A", layers=[NS(name=item) for item in fontgate])],
+        findName=find_name,
+    )
+    backend = host.NativeFontBackend.__new__(host.NativeFontBackend)
+    backend._package = lambda: package
+    return backend
+
+
+def test_layers_when_only_masters_and_colon_names_then_fontlab_is_not_read():
+    backend = layered_backend(["Light", "Bold", "2026-12-23 10:15"], None)
+    assert backend.layer_names() == ("Light", "Bold", "2026-12-23 10:15")
+    assert backend.glyph_names("Bold") == ("A",)
+    assert backend.has_layer("2026-12-23 10:15")
+
+
+@pytest.mark.parametrize(
+    ("cut", "full"), [("Brace", "Brace:wt=400"), ("Bold", "Bold:wt=650")]
+)
+def test_layers_when_fontgate_cuts_a_location_then_full_name(cut, full):
+    backend = layered_backend(["Light", "Bold", cut], ["Light", "Bold", full])
+    assert backend.layer_names() == ("Light", "Bold", full)
+    assert backend.glyph_names(full) == ("A",)
+    assert backend.has_layer(full)
+    if cut == "Brace":
+        assert not backend.has_layer(cut)
+        with pytest.raises(KeyError):
+            backend.glyph_names(cut)
+
+
+def test_layers_when_name_starts_with_colon_or_has_brackets_then_kept():
+    names = ["Light", "Bold", ":wt=4", "Bold [wt>5]"]
+    backend = layered_backend(names, names)
+    assert backend.layer_names() == tuple(names)
+    assert [backend.glyph_names(name) for name in names] == [("A",)] * 4
+
+
+def test_glyph_names_when_other_layers_are_unclear_then_fontlab_is_not_read():
+    backend = layered_backend(["Light", "Bold", "mask.Bold"], None)
+    assert backend.glyph_names("Bold") == ("A",)
+
+
+def test_layers_when_master_has_a_location_then_glyph_is_found():
+    backend = layered_backend(["Light", "Bold"], ["Light", "Bold:wt=7"])
+    backend._package().masters = ["Light", "Bold:wt=7"]
+    assert backend.layer_names() == ("Light", "Bold:wt=7")
+    assert backend.glyph_names("Bold:wt=7") == ("A",)
+
+
+def test_layers_when_only_the_location_layer_of_a_master_exists_then_known_limit():
+    """FontGate shows ``Bold`` for ``Bold:wt=1``; nothing in Python tells them apart."""
+    backend = layered_backend(["Light", "Bold"], None)
+    assert backend.layer_names() == ("Light", "Bold")
 
 
 def test_native_has_glyph_when_target_missing_then_false():

@@ -250,7 +250,7 @@ def test_layer_discovery_and_glyph_membership(scene):
     scene.package.defaultMaster = "Regular"
     layers = [NS(name="Regular"), NS(name="aux")]
     scene.package.fgPackage = [NS(name="D", layers=layers)]
-    scene.glyph.layers = None  # FontLab 9.2 leaks what it returns: never read it here
+    scene.glyph.layers = layers  # "aux" is no master: FontGate may have cut its name
     scene.glyph.findLayer = lambda name: scene.target if name == "aux" else None
     assert backend.layer_names() == ("Regular", "aux"), "Layer union changed"
     assert backend.has_layer("Regular") and backend.has_layer("aux")

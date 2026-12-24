@@ -196,12 +196,47 @@ class NativeFontBackend:
             return False
         return True
 
+    @staticmethod
+    def _glyph_layers(package: Any, masters: set[str], native: Any) -> tuple[str, ...]:
+        """The layer names of one glyph, from FontGate where these are exact.
+
+        FontLab 9.2 never releases an object or string that ``flGlyph.layers`` and
+        ``flLayer.name`` return (Fontlab/fl#8772), so FontGate is read first. It cuts a
+        location off a name, at the first colon: ``Brace:wt=400`` becomes ``Brace``.
+        A name with a colon is therefore exact, and a master that occurs once is taken
+        as exact. For any other name the glyph is read from FontLab. Limit: a glyph
+        without the master layer ``Bold`` but with ``Bold:wt=650`` looks the same in
+        FontGate as a glyph with ``Bold``.
+        """
+        names = [layer.name for layer in native.layers]
+        if len(set(names)) == len(names) and all(
+            ":" in name or name in masters for name in names
+        ):
+            return tuple(names)
+        glyph = package.findName(native.name)
+        if glyph is None or glyph.isNull:
+            return tuple(names)
+        return tuple(layer.name for layer in glyph.layers)
+
+    def _glyph_has(
+        self, package: Any, masters: set[str], native: Any, layer: str
+    ) -> bool:
+        """Whether one glyph has ``layer``; reads FontLab only when FontGate cannot tell."""
+        names = [item.name for item in native.layers]
+        if layer in names and (
+            ":" in layer or (layer in masters and names.count(layer) == 1)
+        ):
+            return True
+        if layer.partition(":")[0] not in names:
+            return False
+        return layer in self._glyph_layers(package, masters, native)
+
     def has_layer(self, name: str) -> bool:
         package = self._package()
-        return name in package.masters or any(
-            layer.name == name
+        masters = set(package.masters)
+        return name in masters or any(
+            self._glyph_has(package, masters, native, name)
             for native in package.fgPackage
-            for layer in native.layers
         )
 
     def capabilities(self) -> dict:
@@ -223,30 +258,29 @@ class NativeFontBackend:
     def layer_names(self) -> tuple[str, ...]:
         """The masters, then every other layer of any glyph.
 
-        The names come from FontGate layers. FontLab 9.2 never releases an object or
-        string that ``flGlyph.layers`` and ``flLayer.name`` return, so reading them for
-        a font with 2700 glyphs leaves some 2 MB behind each time, 48 times per window. FontGate shows a
-        layer that a script adds, renames or removes after ``notifyChangesApplied`` or
-        ``flGlyph.update()``; every edit of Fontport and App ends with one of them.
+        FontGate shows a layer that a script adds, renames or removes after
+        ``notifyChangesApplied`` or ``flGlyph.update()``; every edit of Fontport and
+        App ends with one of them.
         """
         package = self._package()
         names = dict.fromkeys(package.masters)
+        masters = set(names)
         for native in package.fgPackage:
-            for layer in native.layers:
-                names.setdefault(layer.name)
+            names.update(dict.fromkeys(self._glyph_layers(package, masters, native)))
         return tuple(names)
 
     def default_layer(self) -> str:
         return self._package().defaultMaster
 
     def glyph_names(self, layer: str) -> tuple[str, ...]:
-        """The glyphs that have ``layer``, read from FontGate like ``layer_names``."""
+        """The glyphs that have ``layer``, read like ``layer_names``."""
         package = self._package()
         self._require_layer(package, layer)
+        masters = set(package.masters)
         return tuple(
             native.name
             for native in package.fgPackage
-            if any(item.name == layer for item in native.layers)
+            if self._glyph_has(package, masters, native, layer)
         )
 
     def glyph_summaries(
