@@ -5,6 +5,7 @@ this_file: CHANGELOG.md
 ## Unreleased
 
 - Reading the layer list leaves almost no memory behind in FontLab. FontLab 9.2 never releases the objects and strings that `flGlyph.layers` and `flLayer.name` return (Fontlab/fl#8772); one tool window left up to 180 MB behind. The names now come from FontGate, and `font.layerOrder` reads the font once instead of up to 16 times.
+- The list of glyphs on a layer (`layer.keys()`, exports) also comes from FontGate and leaves nothing behind.
 
 ## 1.2.20 — 2026-12-23
 

@@ -257,6 +257,8 @@ def test_layer_discovery_and_glyph_membership(scene):
     assert not backend.has_layer("missing")
     assert backend.default_layer() == "Regular"
     assert backend.glyph_names("aux") == ("D",)
+    assert backend.glyph_names("Regular") == ("D",)
+    layers.pop(0)
     assert backend.glyph_names("Regular") == ()
     with pytest.raises(KeyError):
         backend.glyph_names("missing")

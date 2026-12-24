@@ -193,11 +193,15 @@ def native_backend():
                 return None
             return NS(isNull=False, advanceWidth=widths[name, layer])
 
-        return NS(findLayer=find_layer, layers=[NS(name="Regular"), NS(name="aux")])
+        return NS(findLayer=find_layer)
 
+    regular, aux = NS(name="Regular"), NS(name="aux")
     package = NS(
         masters=["Regular"],
-        fgPackage=[NS(name="A", unicodes=[65]), NS(name="V", unicodes=[86, 118])],
+        fgPackage=[
+            NS(name="A", unicodes=[65], layers=[regular, aux]),
+            NS(name="V", unicodes=[86, 118], layers=[regular]),
+        ],
         findName=find_name,
     )
     backend = host.NativeFontBackend.__new__(host.NativeFontBackend)
@@ -231,6 +235,14 @@ def test_native_summaries_when_master_or_layer_then_rows_and_names_agree():
         backend.glyph_names("missing")
     with pytest.raises(KeyError):
         backend.glyph_summaries("missing")
+
+
+def test_glyph_names_when_read_then_no_native_glyph_is_looked_up():
+    """FontLab 9.2 never frees what ``findName`` and ``findLayer`` return (fl#8772)."""
+    backend, _ = native_backend()
+    backend._package().findName = None
+    assert backend.glyph_names("Regular") == ("A", "V")
+    assert backend.glyph_names("aux") == ("A",)
 
 
 def test_native_has_glyph_when_target_missing_then_false():

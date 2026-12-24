@@ -240,7 +240,14 @@ class NativeFontBackend:
         return self._package().defaultMaster
 
     def glyph_names(self, layer: str) -> tuple[str, ...]:
-        return tuple(native.name for native, _ in self._layer_rows(layer))
+        """The glyphs that have ``layer``, read from FontGate like ``layer_names``."""
+        package = self._package()
+        self._require_layer(package, layer)
+        return tuple(
+            native.name
+            for native in package.fgPackage
+            if any(item.name == layer for item in native.layers)
+        )
 
     def glyph_summaries(
         self, layer: str
@@ -251,11 +258,14 @@ class NativeFontBackend:
             for native, target in self._layer_rows(layer)
         )
 
-    def _layer_rows(self, layer: str):
-        package = self._package()
+    def _require_layer(self, package: Any, layer: str) -> None:
         # A master needs no font-wide layer scan; only other layers do.
         if layer not in package.masters and layer not in self.layer_names():
             raise KeyError(layer)
+
+    def _layer_rows(self, layer: str):
+        package = self._package()
+        self._require_layer(package, layer)
         for native in package.fgPackage:
             target = package.findName(native.name).findLayer(layer)
             if target is not None and not target.isNull:
